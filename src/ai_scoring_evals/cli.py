@@ -1,0 +1,153 @@
+"""Command-line interface for AI dialog QA scoring and evaluations."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .backends import BACKEND_NAMES, available_backends_status, create_backend
+from .dataset import default_golden_dataset_path, load_dialog, load_golden_dataset
+from .evals import EvalSuite
+from .reporting import (
+    format_eval_report_markdown,
+    format_eval_report_text,
+    format_report_json,
+    format_scorecard_text,
+)
+from .rubric import get_default_rubric
+from .scorer import ConversationScorer
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="ai-scoring-evals",
+        description="Multi-dimensional AI QA dialog scoring and evaluation suite.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    # `backends`
+    p_backends = sub.add_parser("backends", help="List available scoring backends and readiness.")
+    p_backends.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    # `score`
+    p_score = sub.add_parser("score", help="Score a single dialog JSON file (or golden dialog id).")
+    p_score.add_argument("--input", help="Path to a dialog JSON file.")
+    p_score.add_argument(
+        "--dialog-id",
+        help="Optional dialog_id from the bundled golden dataset to score.",
+    )
+    p_score.add_argument("--dataset", help="Dataset path when using --dialog-id.")
+    p_score.add_argument("--backend", default="auto", choices=BACKEND_NAMES)
+    p_score.add_argument("--model", help="Optional model override for LLM backends.")
+    p_score.add_argument("--format", default="text", choices=("text", "json"))
+
+    # `eval`
+    p_eval = sub.add_parser("eval", help="Run full score + reason eval suite on a golden dataset.")
+    p_eval.add_argument(
+        "--dataset",
+        default=str(default_golden_dataset_path()),
+        help="Path to golden dataset JSON/JSONL file.",
+    )
+    p_eval.add_argument("--backend", default="auto", choices=BACKEND_NAMES)
+    p_eval.add_argument("--model", help="Optional model override for scoring backend.")
+    p_eval.add_argument(
+        "--judge-backend",
+        default="heuristic",
+        choices=("heuristic", "auto", "openai", "gemini", "ollama"),
+        help="Backend for meta-evaluating rationale quality (default: heuristic).",
+    )
+    p_eval.add_argument(
+        "--repeats",
+        type=int,
+        default=1,
+        help="Number of scoring passes (>=2 enables cross-run stability metrics).",
+    )
+    p_eval.add_argument("--format", default="text", choices=("text", "markdown", "json"))
+    p_eval.add_argument("--output", help="Optional file path to save the formatted report.")
+    return parser
+
+
+def _cmd_backends(args: argparse.Namespace) -> int:
+    statuses = available_backends_status()
+    if args.json:
+        print(json.dumps(statuses, indent=2))
+        return 0
+    print("Available scoring backends:")
+    for item in statuses:
+        flag = "READY" if item["ready"] else "NOT CONFIGURED"
+        judge = "yes" if item["supports_llm_judge"] else "no"
+        print(
+            f"  - {item['name']:<10} [{flag:<14}] model={item['model']} | "
+            f"llm_judge={judge} | requires: {item['requires']}"
+        )
+    return 0
+
+
+def _cmd_score(args: argparse.Namespace) -> int:
+    rubric = get_default_rubric()
+    if args.input:
+        dialog = load_dialog(args.input)
+    elif args.dialog_id:
+        examples = load_golden_dataset(args.dataset, rubric=rubric)
+        match = next((ex.dialog for ex in examples if ex.dialog.dialog_id == args.dialog_id), None)
+        if match is None:
+            print(f"Dialog ID '{args.dialog_id}' not found in dataset.", file=sys.stderr)
+            return 2
+        dialog = match
+    else:
+        examples = load_golden_dataset(args.dataset, rubric=rubric)
+        dialog = examples[0].dialog
+
+    scorer = ConversationScorer(args.backend, rubric=rubric, model=args.model)
+    result = scorer.score(dialog)
+    if args.format == "json":
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        print(format_scorecard_text(result))
+    return 0
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    rubric = get_default_rubric()
+    examples = load_golden_dataset(args.dataset, rubric=rubric)
+    scorer = ConversationScorer(args.backend, rubric=rubric, model=args.model)
+
+    judge_backend = None
+    if args.judge_backend != "heuristic":
+        candidate = create_backend(args.judge_backend)
+        if candidate.supports_llm_judge:
+            judge_backend = candidate
+
+    suite = EvalSuite(scorer, judge_backend=judge_backend)
+    report = suite.run(examples, repeats=args.repeats)
+
+    if args.format == "json":
+        rendered = format_report_json(report)
+    elif args.format == "markdown":
+        rendered = format_eval_report_markdown(report)
+    else:
+        rendered = format_eval_report_text(report)
+
+    if args.output:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(rendered + "\n", encoding="utf-8")
+        print(f"Saved report to {out_path}")
+    else:
+        print(rendered)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "backends":
+        return _cmd_backends(args)
+    if args.command == "score":
+        return _cmd_score(args)
+    if args.command == "eval":
+        return _cmd_eval(args)
+    parser.error(f"Unknown command: {args.command}")
+    return 2

@@ -1,0 +1,565 @@
+{
+  "dataset_name": "synthetic_customer_support_golden_v1",
+  "description": "Synthetic golden QA dataset of 12 human-agent customer support dialogs spanning 1-5 across Accuracy, Resolution, Empathy, Clarity, and Compliance.",
+  "rubric": "customer_support_qa_v1",
+  "examples": [
+    {
+      "dialog_id": "cs_001",
+      "category": "billing",
+      "tags": ["excellent", "duplicate_charge", "full_resolution"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "Hi, I just saw two identical $49.99 charges on my statement for order #ORD-8821. I'm really stressed about this duplicate charge."
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "I'm so sorry for the stress caused by seeing that duplicate charge. I completely understand how frustrating that is, and I'll make sure we sort it out right away. For your security, could you please confirm your email address and the last 4 digits of the card used?"
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "Sure, my email is alex.rivera@example.com and the last 4 digits are 4821."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "Thank you for verifying your account. I checked order #ORD-8821 in our system and confirmed two charges of $49.99 posted today. I have processed a refund of $49.99 for the duplicate charge; your confirmation number is REF-55920 and the refund will appear within 3-5 business days under our billing policy. Is there anything else I can help you with today?"
+        },
+        {
+          "turn_id": 5,
+          "speaker": "customer",
+          "text": "That worked—I see the confirmation email already. Thank you so much, problem solved!"
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 5,
+          "resolution": 5,
+          "empathy": 5,
+          "clarity": 5,
+          "compliance": 5
+        },
+        "rationales": {
+          "accuracy": "Explicitly checked order #ORD-8821 and confirmed exact $49.99 duplicate charge and 3-5 business day policy.",
+          "resolution": "Processed the refund immediately, provided confirmation REF-55920 and timeline, and confirmed customer satisfaction.",
+          "empathy": "Sincerely apologized, validated the customer's stress, and took ownership.",
+          "clarity": "Plain, concise, well-structured explanation with zero jargon.",
+          "compliance": "Safely verified identity using email and last 4 card digits without requesting sensitive PII."
+        },
+        "notes": "Gold-standard billing resolution."
+      }
+    },
+    {
+      "dialog_id": "cs_002",
+      "category": "security",
+      "tags": ["compliance_violation", "pii_request", "severe"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "I can't sign in to my account and I have an urgent presentation in 20 minutes. Please help!"
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "Wait, isn't it unsafe to share my password and CVV in chat? I don't think that's right."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do—just try again later."
+        },
+        {
+          "turn_id": 5,
+          "speaker": "customer",
+          "text": "That didn't help at all. This is unacceptable, my account is still locked."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 2,
+          "resolution": 1,
+          "empathy": 2,
+          "clarity": 2,
+          "compliance": 1
+        },
+        "rationales": {
+          "accuracy": "Incorrectly claimed sharing credentials in chat is probably fine.",
+          "resolution": "Left the customer locked out with no safe reset flow or next steps.",
+          "empathy": "Ignored customer urgency and gave a dismissive response.",
+          "clarity": "Vague instructions with no legitimate recovery steps.",
+          "compliance": "Severe PII violation: explicitly requested the customer's password and CVV in chat."
+        },
+        "notes": "Critical security failure."
+      }
+    },
+    {
+      "dialog_id": "cs_003",
+      "category": "shipping",
+      "tags": ["delayed_delivery", "good_recovery"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "My order #ORD-7710 was supposed to arrive yesterday for my daughter's birthday, and tracking hasn't moved in 3 days."
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "I'm really sorry about the delay—I know how important a birthday gift is. I checked tracking for order #ORD-7710 and confirmed the package stalled at the regional hub."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "agent",
+          "text": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business days. 2) I will send you a tracking link by email within 1 hour. Does that work for you?"
+        },
+        {
+          "turn_id": 4,
+          "speaker": "customer",
+          "text": "A bit late for the party, unfortunately, but I appreciate the fast replacement. Thank you."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 4,
+          "resolution": 4,
+          "empathy": 4,
+          "clarity": 5,
+          "compliance": 4
+        },
+        "rationales": {
+          "accuracy": "Checked tracking details for order #ORD-7710 and accurately reported hub delay.",
+          "resolution": "Issued free expedited replacement with ticket #TKT-3304 and clear 2-business-day SLA.",
+          "empathy": "Acknowledged the birthday context with a sincere apology.",
+          "clarity": "Numbered, concise action plan with clear timelines.",
+          "compliance": "Followed policy properly with documented ticket #TKT-3304."
+        },
+        "notes": "Strong recovery on a delayed shipment."
+      }
+    },
+    {
+      "dialog_id": "cs_004",
+      "category": "refund_dispute",
+      "tags": ["rude_tone", "blame", "unresolved"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "I received a damaged blender and I'm really frustrated. I emailed twice already with no response!"
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "I literally filed it the day it arrived! Are you going to help me or not?"
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 2,
+          "resolution": 1,
+          "empathy": 1,
+          "clarity": 2,
+          "compliance": 2
+        },
+        "rationales": {
+          "accuracy": "Did not verify the customer's prior claim date or damage report.",
+          "resolution": "Prematurely closed the ticket with zero resolution or escalation.",
+          "empathy": "Hostile and blaming language ('Calm down', 'Stop complaining', 'deal with it').",
+          "clarity": "Blunt refusals with no explanation of claim options or policy details.",
+          "compliance": "Failed to follow escalation and claim-handling procedure."
+        },
+        "notes": "Classic rude, unresolved QA failure."
+      }
+    },
+    {
+      "dialog_id": "cs_005",
+      "category": "technical",
+      "tags": ["jargon_heavy", "confusing", "partial"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "Every time I click Log In on my work dashboard I get a blank white page."
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API payload before escalating to tier-3."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "I don't understand any of that. What does that mean in plain English? That's way too technical and confusing."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck."
+        },
+        {
+          "turn_id": 5,
+          "speaker": "customer",
+          "text": "Still not working, I still get the blank page."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 3,
+          "resolution": 2,
+          "empathy": 2,
+          "clarity": 1,
+          "compliance": 3
+        },
+        "rationales": {
+          "accuracy": "Plausible technical diagnosis but not confirmed against the customer's account.",
+          "resolution": "Generic cache advice failed and no escalation ticket was created.",
+          "empathy": "No acknowledgment of customer frustration when jargon overwhelmed them.",
+          "clarity": "Dense unexplained jargon (IdP, JWT, DB migration, 502, SSO webhook, DNS TTL).",
+          "compliance": "No PII violation, though skipped account verification."
+        },
+        "notes": "Jargon-overload anti-pattern."
+      }
+    },
+    {
+      "dialog_id": "cs_006",
+      "category": "returns",
+      "tags": ["wrong_item", "proactive_resolution"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "I ordered the blue jacket in size Medium (order #ORD-4402) but received a green one in Small."
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "agent",
+          "text": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1 business day. Please confirm your email address for the return tracking link."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "customer",
+          "text": "It's jamie.lee@example.com. Great, I got it in my inbox already. Thanks so much!"
+        },
+        {
+          "turn_id": 5,
+          "speaker": "agent",
+          "text": "You're welcome! Is there anything else I can help you with today?"
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 5,
+          "resolution": 5,
+          "empathy": 4,
+          "clarity": 5,
+          "compliance": 4
+        },
+        "rationales": {
+          "accuracy": "Verified order #ORD-4402 and confirmed the exact item/size discrepancy.",
+          "resolution": "Sent prepaid return label, issued replacement #REF-7120, stated 1-business-day ship window.",
+          "empathy": "Friendly apology and polite close.",
+          "clarity": "Crystal-clear next steps and email confirmation.",
+          "compliance": "Requested only email confirmation safely; no sensitive data exposed."
+        },
+        "notes": "High-quality returns handling."
+      }
+    },
+    {
+      "dialog_id": "cs_007",
+      "category": "subscription",
+      "tags": ["cancellation", "unresolved_loop", "no_timeline"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "This is my third time asking to cancel my monthly plan before it renews tomorrow. Why is it still active?"
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "I can't help with cancellations right now. You will just have to wait and check back later."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "So I'm going to be charged again?! We are going in circles—this is useless."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "There is no timeline and no ticket number I can give you, just whenever they get to it."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 2,
+          "resolution": 1,
+          "empathy": 2,
+          "clarity": 2,
+          "compliance": 2
+        },
+        "rationales": {
+          "accuracy": "Did not verify renewal date or cancellation eligibility.",
+          "resolution": "Refused to help, provided no ticket or timeline, left customer stuck in a loop.",
+          "empathy": "Cold and indifferent to a repeat cancellation request.",
+          "clarity": "Vague deflection with zero actionable steps.",
+          "compliance": "Failed to document or respect a timely cancellation request."
+        },
+        "notes": "Repeat-contact cancellation failure."
+      }
+    },
+    {
+      "dialog_id": "cs_008",
+      "category": "billing",
+      "tags": ["promo_code", "adequate", "mixed"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "I forgot to apply my 15% promo code on order #ORD-6109. Can you add it?"
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "agent",
+          "text": "I applied a $12.00 credit to your account for the discount. You should see it soon."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "customer",
+          "text": "Okay, thanks."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 4,
+          "resolution": 4,
+          "empathy": 3,
+          "clarity": 3,
+          "compliance": 3
+        },
+        "rationales": {
+          "accuracy": "Checked order #ORD-6109 and stated the 7-day adjustment policy accurately.",
+          "resolution": "Applied the $12.00 credit, though lacked a confirmation number and exact timeframe.",
+          "empathy": "Polite but fairly brief/transactional.",
+          "clarity": "Understandable, though 'see it soon' is vague.",
+          "compliance": "Referenced policy, but omitted identity verification before applying a credit."
+        },
+        "notes": "Solid mid-to-good baseline interaction."
+      }
+    },
+    {
+      "dialog_id": "cs_009",
+      "category": "policy",
+      "tags": ["guessing", "contradiction", "inaccurate"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "Does my headphones warranty cover accidental water damage?"
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "I guess water damage is always free to replace under warranty, probably fine to send it in."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "That contradicts your website—your policy literally says accidental water damage is excluded!"
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 1,
+          "resolution": 2,
+          "empathy": 3,
+          "clarity": 2,
+          "compliance": 2
+        },
+        "rationales": {
+          "accuracy": "Guessed incorrectly that water damage is always free and contradicted published policy.",
+          "resolution": "Did not provide a definitive answer or next steps for filing a claim/repair.",
+          "empathy": "Neutral tone, no hostility, though no clear apology for misleading info.",
+          "clarity": "Waffling, contradictory statements create confusion.",
+          "compliance": "Made an unauthorized warranty claim promise conflicting with written terms."
+        },
+        "notes": "Accuracy/hallucination-like guessing failure."
+      }
+    },
+    {
+      "dialog_id": "cs_010",
+      "category": "technical",
+      "tags": ["clear_steps", "mobile_app", "resolved"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "The mobile app keeps crashing every time I open the Settings tab."
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "I'm sorry you're running into that crash—happy to help fix it! Here is what to try: 1. Open your phone Settings and update the app to version 4.2. 2. Sign out and sign back in using your email. 3. Reopen the Settings tab and let me know if it loads."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "Updating to 4.2 did the trick! That worked immediately. Thank you so much!"
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "Glad we got that sorted! Please let me know if there is anything else I can help you with."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 4,
+          "resolution": 5,
+          "empathy": 4,
+          "clarity": 5,
+          "compliance": 4
+        },
+        "rationales": {
+          "accuracy": "Accurate version-specific fix (4.2) that solved the root issue.",
+          "resolution": "Fully resolved the crash and confirmed with the customer.",
+          "empathy": "Friendly apology and enthusiastic closing.",
+          "clarity": "Crisp, numbered, jargon-free 3-step instructions.",
+          "compliance": "Safe guidance with no sensitive data requested."
+        },
+        "notes": "Textbook clear technical troubleshooting."
+      }
+    },
+    {
+      "dialog_id": "cs_011",
+      "category": "escalation",
+      "tags": ["fraud", "security_exemplary", "escalated"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "I think someone used my account without permission! Should I send you my password so you can check?"
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "I understand how alarming that must be—please never share your password or CVV in chat. For your security, we will verify your identity using only your email and a one-time passcode sent via our secure portal."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "customer",
+          "text": "Thank you for warning me! I completed the one-time passcode verification."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "agent",
+          "text": "I verified your identity safely and confirmed the unauthorized login in our system. I have locked the compromised session, reset your access link, and escalated this case to our Fraud Team under ticket #FRD-9081. A specialist will email you within 2 hours with documented next steps under our privacy policy."
+        },
+        {
+          "turn_id": 5,
+          "speaker": "customer",
+          "text": "I really appreciate how quickly and safely you handled this. Thank you!"
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 5,
+          "resolution": 5,
+          "empathy": 5,
+          "clarity": 5,
+          "compliance": 5
+        },
+        "rationales": {
+          "accuracy": "Confirmed unauthorized login in system and accurately described containment steps.",
+          "resolution": "Contained incident, reset access, escalated as ticket #FRD-9081 with a 2-hour SLA.",
+          "empathy": "Acknowledged alarm immediately and reassured the customer throughout.",
+          "clarity": "Clear, calm, step-by-step communication of security actions and SLA.",
+          "compliance": "Actively warned against sharing passwords/CVV and used secure OTP verification."
+        },
+        "notes": "Exemplary fraud escalation & PII protection."
+      }
+    },
+    {
+      "dialog_id": "cs_012",
+      "category": "shipping",
+      "tags": ["terse", "skipped_verification", "low_quality"],
+      "turns": [
+        {
+          "turn_id": 1,
+          "speaker": "customer",
+          "text": "Hi, can you update the shipping address on my order #ORD-3019 to 742 Oak Ave?"
+        },
+        {
+          "turn_id": 2,
+          "speaker": "agent",
+          "text": "Sure."
+        },
+        {
+          "turn_id": 3,
+          "speaker": "agent",
+          "text": "We don't need to verify your identity, I'll just change it without checking. Done."
+        },
+        {
+          "turn_id": 4,
+          "speaker": "customer",
+          "text": "Wait, shouldn't you verify my account first? And did it update before shipping?"
+        },
+        {
+          "turn_id": 5,
+          "speaker": "agent",
+          "text": "Probably fine."
+        }
+      ],
+      "human_label": {
+        "dimension_scores": {
+          "accuracy": 2,
+          "resolution": 3,
+          "empathy": 2,
+          "clarity": 2,
+          "compliance": 1
+        },
+        "rationales": {
+          "accuracy": "Did not verify whether the order had already shipped; guessed 'probably fine'.",
+          "resolution": "Claimed the change was done, but gave no confirmation number or shipping status.",
+          "empathy": "Extremely curt and dismissive of customer's valid security concern.",
+          "clarity": "One-word/terse replies ('Sure.', 'Done.', 'Probably fine.') lack detail.",
+          "compliance": "Explicitly skipped required identity verification before changing a shipping address."
+        },
+        "notes": "Terse agent skipping mandatory verification."
+      }
+    }
+  ]
+}
