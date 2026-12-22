@@ -27,12 +27,17 @@ A zero-dependency Python toolkit for scoring **human–agent customer support di
    Each dimension returns a `1–5` score, verbatim `evidence` quotes (`turn_id`, `speaker`, `quote`), and a concise `rationale`.
 
 3. **Full Eval Suite**
-   - **Score accuracy vs human labels** (overall & per-dimension): `MAE`, `RMSE`, `Bias`, `Pearson r`, `Spearman ρ`, `QWK` (Quadratic Weighted Kappa), `Exact Match %`, and `Within ±1 %`.
+   - **Score accuracy vs human labels** (overall & per-dimension): `MAE`, `RMSE`, `Bias`, `Pearson r`, `Spearman ρ`, `QWK` (Quadratic Weighted Kappa), `Exact Match %`, `Within ±1 %`, `≥2 Severe Error %`, **5×5 confusion matrix**, **binary QA Pass/Fail metrics** (precision, recall, F1, false pass/fail rates), **critical failure recall** (`compliance <= 2`, `empathy <= 2`), and **category slice breakdown**.
    - **Reason quality**:
      - **Evidence Grounding:** verbatim/normalized quote verification, turn ID & speaker accuracy, citation rate, hallucinated quote count.
      - **Rubric Coverage:** dimension completeness, rationale presence, rubric concept keyword coverage.
-     - **Consistency:** negation-aware score–rationale polarity alignment, weighted overall arithmetic check, and optional **cross-run stability** (`--repeats N`).
+     - **Consistency:** negation- and neutral-aware score–rationale polarity alignment, weighted overall arithmetic check, and optional **cross-run stability** (`--repeats N`).
+     - **Human–AI Rationale Alignment:** token precision/recall/F1, Jaccard overlap, and key-entity recall (order/ticket IDs, amounts, SLAs, security terms) against human reference rationales.
      - **Judge Rubric (1–5):** `grounding`, `specificity`, `rubric_alignment`, `actionability`, `calibration` (zero-key heuristic judge by default, or any LLM backend via `--judge-backend`).
+   - **Diagnostics, Quality Gates & Regression Diffs:**
+     - Automatic **top disagreements** ranking false passes, missed critical failures, and largest errors.
+     - CI-ready **quality gates** (`--gates default|strict|<file.json> --fail-on-gates`).
+     - **Run comparison** (`compare base.json candidate.json`) tracking metric deltas and per-dialog improvements/regressions.
 
 4. **Synthetic Golden Dataset**
    - Includes [`data/golden_customer_support.json`](data/golden_customer_support.json): 12 realistic customer support dialogs covering the full 1–5 quality spectrum (exemplary billing/fraud resolutions, PII violation, rude tone, jargon overload, unresolved loop, policy guessing, terse skipped verification, etc.) with human reference scores and rationales.
@@ -48,8 +53,9 @@ pip install --no-build-isolation -e .
 # Or run directly with PYTHONPATH=src
 PYTHONPATH=src python3 -m ai_scoring_evals backends
 PYTHONPATH=src python3 -m ai_scoring_evals score --dialog-id cs_001
-PYTHONPATH=src python3 -m ai_scoring_evals eval
-PYTHONPATH=src python3 -m ai_scoring_evals eval --repeats 2 --format markdown
+PYTHONPATH=src python3 -m ai_scoring_evals eval --repeats 2 --gates default --fail-on-gates
+PYTHONPATH=src python3 -m ai_scoring_evals eval --format json --output reports/baseline.json
+PYTHONPATH=src python3 -m ai_scoring_evals compare reports/baseline.json reports/candidate.json --format markdown
 ```
 
 ### Using an LLM Backend

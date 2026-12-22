@@ -1,4 +1,4 @@
-"""Command-line interface for AI dialog QA scoring and evaluations."""
+"""Command-line interface for AI dialog QA scoring, evaluations, gates, and run comparison."""
 
 from __future__ import annotations
 
@@ -9,8 +9,16 @@ from pathlib import Path
 
 from .backends import BACKEND_NAMES, available_backends_status, create_backend
 from .dataset import default_golden_dataset_path, load_dialog, load_golden_dataset
-from .evals import EvalSuite
+from .evals import (
+    DEFAULT_THRESHOLDS,
+    STRICT_THRESHOLDS,
+    EvalSuite,
+    EvalThresholds,
+    compare_reports,
+)
 from .reporting import (
+    format_comparison_markdown,
+    format_comparison_text,
     format_eval_report_markdown,
     format_eval_report_text,
     format_report_json,
@@ -64,9 +72,48 @@ def build_parser() -> argparse.ArgumentParser:
         default=1,
         help="Number of scoring passes (>=2 enables cross-run stability metrics).",
     )
+    p_eval.add_argument(
+        "--pass-threshold",
+        type=float,
+        default=3.5,
+        help="Overall score cutoff for binary QA Pass/Fail metrics (default: 3.5).",
+    )
+    p_eval.add_argument(
+        "--top-k",
+        type=int,
+        default=5,
+        help="Number of worst disagreements to display in failure analysis (default: 5).",
+    )
+    p_eval.add_argument(
+        "--gates",
+        help="Enable quality gates: 'default', 'strict', or path to a JSON thresholds file.",
+    )
+    p_eval.add_argument(
+        "--fail-on-gates",
+        action="store_true",
+        help="Exit with status 1 if any configured quality gate fails.",
+    )
     p_eval.add_argument("--format", default="text", choices=("text", "markdown", "json"))
     p_eval.add_argument("--output", help="Optional file path to save the formatted report.")
+
+    # `compare`
+    p_cmp = sub.add_parser("compare", help="Compare two saved EvalReport JSON files.")
+    p_cmp.add_argument("baseline", help="Path to baseline EvalReport JSON file.")
+    p_cmp.add_argument("candidate", help="Path to candidate EvalReport JSON file.")
+    p_cmp.add_argument("--format", default="text", choices=("text", "markdown", "json"))
+    p_cmp.add_argument("--output", help="Optional file path to save the comparison.")
     return parser
+
+
+def _resolve_thresholds(spec: str | None) -> EvalThresholds | None:
+    if not spec:
+        return None
+    lower = spec.strip().lower()
+    if lower == "default":
+        return DEFAULT_THRESHOLDS
+    if lower == "strict":
+        return STRICT_THRESHOLDS
+    return EvalThresholds.from_json_file(spec)
 
 
 def _cmd_backends(args: argparse.Namespace) -> int:
@@ -120,8 +167,18 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         if candidate.supports_llm_judge:
             judge_backend = candidate
 
+    thresholds = _resolve_thresholds(args.gates)
+    if args.fail_on_gates and thresholds is None:
+        thresholds = DEFAULT_THRESHOLDS
+
     suite = EvalSuite(scorer, judge_backend=judge_backend)
-    report = suite.run(examples, repeats=args.repeats)
+    report = suite.run(
+        examples,
+        repeats=args.repeats,
+        pass_threshold=args.pass_threshold,
+        top_k_disagreements=args.top_k,
+        thresholds=thresholds,
+    )
 
     if args.format == "json":
         rendered = format_report_json(report)
@@ -137,6 +194,28 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         print(f"Saved report to {out_path}")
     else:
         print(rendered)
+
+    if args.fail_on_gates and report.gates is not None and not report.gates.passed:
+        return 1
+    return 0
+
+
+def _cmd_compare(args: argparse.Namespace) -> int:
+    comp = compare_reports(args.baseline, args.candidate)
+    if args.format == "json":
+        rendered = json.dumps(comp.to_dict(), indent=2)
+    elif args.format == "markdown":
+        rendered = format_comparison_markdown(comp)
+    else:
+        rendered = format_comparison_text(comp)
+
+    if args.output:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(rendered + "\n", encoding="utf-8")
+        print(f"Saved comparison to {out_path}")
+    else:
+        print(rendered)
     return 0
 
 
@@ -149,5 +228,7 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_score(args)
     if args.command == "eval":
         return _cmd_eval(args)
+    if args.command == "compare":
+        return _cmd_compare(args)
     parser.error(f"Unknown command: {args.command}")
     return 2

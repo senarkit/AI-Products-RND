@@ -127,6 +127,34 @@ def within_one_rate(y_true: Sequence[float], y_pred: Sequence[float]) -> float:
     return hits / len(y_true)
 
 
+def severe_error_rate(
+    y_true: Sequence[float],
+    y_pred: Sequence[float],
+    threshold: float = 2.0,
+) -> float:
+    """Fraction of pairs where |predicted - human| >= threshold (major miss)."""
+    _check_pairs(y_true, y_pred)
+    hits = sum(1 for t, p in zip(y_true, y_pred) if abs(p - t) >= threshold - 1e-9)
+    return hits / len(y_true)
+
+
+def confusion_matrix_1_5(
+    y_true: Sequence[float],
+    y_pred: Sequence[float],
+    min_rating: int = 1,
+    max_rating: int = 5,
+) -> list[list[int]]:
+    """Build ordinal confusion matrix (rows = human rating, cols = AI rating)."""
+    _check_pairs(y_true, y_pred)
+    size = max_rating - min_rating + 1
+    matrix = [[0 for _ in range(size)] for _ in range(size)]
+    for t, p in zip(y_true, y_pred):
+        ti = max(min_rating, min(max_rating, int(round(t)))) - min_rating
+        pi = max(min_rating, min(max_rating, int(round(p)))) - min_rating
+        matrix[ti][pi] += 1
+    return matrix
+
+
 def _check_pairs(y_true: Sequence[float], y_pred: Sequence[float]) -> None:
     if not y_true or not y_pred:
         raise ValueError("Cannot compute metrics on empty sequences.")
@@ -138,6 +166,172 @@ def _check_pairs(y_true: Sequence[float], y_pred: Sequence[float]) -> None:
 
 def _round_opt(value: float | None, digits: int = 4) -> float | None:
     return None if value is None else round(value, digits)
+
+
+@dataclass(frozen=True)
+class PassFailMetrics:
+    """Binary QA pass/fail classification metrics at a chosen score cutoff."""
+
+    threshold: float
+    count: int
+    tp: int  # human pass, AI pass
+    fp: int  # human fail, AI pass (false pass / missed failure)
+    tn: int  # human fail, AI fail
+    fn: int  # human pass, AI fail (false fail / over-flagged)
+    accuracy: float
+    precision: float | None
+    recall: float | None
+    f1: float | None
+    false_pass_rate: float | None  # FP / (FP + TN): missed failures among true failures
+    false_fail_rate: float | None  # FN / (FN + TP): false alarms among true passes
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def compute_pass_fail_metrics(
+    y_true: Sequence[float],
+    y_pred: Sequence[float],
+    threshold: float = 3.5,
+) -> PassFailMetrics:
+    """Evaluate binary QA Pass (>= threshold) vs Fail (< threshold) agreement."""
+    _check_pairs(y_true, y_pred)
+    tp = fp = tn = fn = 0
+    for t, p in zip(y_true, y_pred):
+        t_pass = t >= threshold
+        p_pass = p >= threshold
+        if t_pass and p_pass:
+            tp += 1
+        elif (not t_pass) and p_pass:
+            fp += 1
+        elif (not t_pass) and (not p_pass):
+            tn += 1
+        else:
+            fn += 1
+
+    total = len(y_true)
+    accuracy = (tp + tn) / total
+    precision = (tp / (tp + fp)) if (tp + fp) > 0 else None
+    recall = (tp / (tp + fn)) if (tp + fn) > 0 else None
+    f1 = (
+        (2 * precision * recall / (precision + recall))
+        if (precision is not None and recall is not None and (precision + recall) > 0)
+        else None
+    )
+    false_pass_rate = (fp / (fp + tn)) if (fp + tn) > 0 else None
+    false_fail_rate = (fn / (fn + tp)) if (fn + tp) > 0 else None
+
+    return PassFailMetrics(
+        threshold=threshold,
+        count=total,
+        tp=tp,
+        fp=fp,
+        tn=tn,
+        fn=fn,
+        accuracy=round(accuracy, 4),
+        precision=_round_opt(precision),
+        recall=_round_opt(recall),
+        f1=_round_opt(f1),
+        false_pass_rate=_round_opt(false_pass_rate),
+        false_fail_rate=_round_opt(false_fail_rate),
+    )
+
+
+@dataclass(frozen=True)
+class CriticalFailureMetrics:
+    """Recall on catching critical low-score QA failures (e.g., compliance <= 2)."""
+
+    dimension: str
+    max_score_cutoff: int
+    human_critical_count: int
+    caught_count: int
+    missed_dialog_ids: tuple[str, ...]
+    recall: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "dimension": self.dimension,
+            "max_score_cutoff": self.max_score_cutoff,
+            "human_critical_count": self.human_critical_count,
+            "caught_count": self.caught_count,
+            "missed_dialog_ids": list(self.missed_dialog_ids),
+            "recall": self.recall,
+        }
+
+
+def compute_critical_failure_recall(
+    paired: Sequence[tuple[GoldenExample, ScorecardResult]],
+    dimension: str = "compliance",
+    max_score_cutoff: int = 2,
+) -> CriticalFailureMetrics:
+    """Measure how reliably the AI flags dialogs whose human score <= max_score_cutoff."""
+    human_crit = 0
+    caught = 0
+    missed: list[str] = []
+    for ex, pred in paired:
+        h_val = ex.label.dimension_scores.get(dimension)
+        ds = pred.get_dimension(dimension)
+        if h_val is None or ds is None:
+            continue
+        if h_val <= max_score_cutoff:
+            human_crit += 1
+            if ds.score <= max_score_cutoff:
+                caught += 1
+            else:
+                missed.append(ex.dialog.dialog_id)
+
+    recall = (caught / human_crit) if human_crit > 0 else None
+    return CriticalFailureMetrics(
+        dimension=dimension,
+        max_score_cutoff=max_score_cutoff,
+        human_critical_count=human_crit,
+        caught_count=caught,
+        missed_dialog_ids=tuple(missed),
+        recall=_round_opt(recall),
+    )
+
+
+@dataclass(frozen=True)
+class SliceMetrics:
+    """Score accuracy metrics for a dataset slice (e.g., dialog category or tag)."""
+
+    slice_name: str
+    count: int
+    mae: float
+    rmse: float
+    bias: float
+    exact_match: float
+    within_one: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def compute_category_slices(
+    paired: Sequence[tuple[GoldenExample, ScorecardResult]],
+) -> dict[str, SliceMetrics]:
+    """Group overall score accuracy by dialog.category."""
+    groups: dict[str, list[tuple[float, float]]] = {}
+    for ex, pred in paired:
+        groups.setdefault(ex.dialog.category, []).append(
+            (ex.label.overall_score, pred.overall_score)
+        )
+
+    slices: dict[str, SliceMetrics] = {}
+    for cat in sorted(groups.keys()):
+        pairs = groups[cat]
+        yt = [t for t, _ in pairs]
+        yp = [p for _, p in pairs]
+        slices[cat] = SliceMetrics(
+            slice_name=cat,
+            count=len(pairs),
+            mae=round(mae(yt, yp), 4),
+            rmse=round(rmse(yt, yp), 4),
+            bias=round(mean_bias(yt, yp), 4),
+            exact_match=round(exact_match_rate(yt, yp), 4),
+            within_one=round(within_one_rate(yt, yp), 4),
+        )
+    return slices
 
 
 @dataclass(frozen=True)
@@ -154,9 +348,13 @@ class SeriesScoreMetrics:
     qwk: float | None
     exact_match: float
     within_one: float
+    severe_error_rate: float = 0.0
+    confusion_matrix: tuple[tuple[int, ...], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        data["confusion_matrix"] = [list(row) for row in self.confusion_matrix]
+        return data
 
 
 @dataclass(frozen=True)
@@ -167,6 +365,9 @@ class ScoreEvalSummary:
     per_dimension: dict[str, SeriesScoreMetrics]
     macro_dimension_mae: float
     macro_dimension_qwk: float | None
+    pass_fail: PassFailMetrics | None = None
+    critical_failures: dict[str, CriticalFailureMetrics] | None = None
+    by_category: dict[str, SliceMetrics] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -174,6 +375,17 @@ class ScoreEvalSummary:
             "per_dimension": {k: v.to_dict() for k, v in self.per_dimension.items()},
             "macro_dimension_mae": self.macro_dimension_mae,
             "macro_dimension_qwk": self.macro_dimension_qwk,
+            "pass_fail": self.pass_fail.to_dict() if self.pass_fail else None,
+            "critical_failures": (
+                {k: v.to_dict() for k, v in self.critical_failures.items()}
+                if self.critical_failures
+                else None
+            ),
+            "by_category": (
+                {k: v.to_dict() for k, v in self.by_category.items()}
+                if self.by_category
+                else None
+            ),
         }
 
 
@@ -184,7 +396,8 @@ def compute_series_metrics(
     min_rating: int = 1,
     max_rating: int = 5,
 ) -> SeriesScoreMetrics:
-    """Compute MAE, RMSE, bias, Pearson, Spearman, QWK, exact & within-±1."""
+    """Compute MAE, RMSE, bias, Pearson, Spearman, QWK, exact, ±1, severe error, and confusion matrix."""
+    cm = confusion_matrix_1_5(y_true, y_pred, min_rating, max_rating)
     return SeriesScoreMetrics(
         name=name,
         count=len(y_true),
@@ -196,6 +409,8 @@ def compute_series_metrics(
         qwk=_round_opt(quadratic_weighted_kappa(y_true, y_pred, min_rating, max_rating)),
         exact_match=round(exact_match_rate(y_true, y_pred), 4),
         within_one=round(within_one_rate(y_true, y_pred), 4),
+        severe_error_rate=round(severe_error_rate(y_true, y_pred, threshold=2.0), 4),
+        confusion_matrix=tuple(tuple(row) for row in cm),
     )
 
 
@@ -203,6 +418,8 @@ def evaluate_score_accuracy(
     examples: Sequence[GoldenExample],
     predictions: Sequence[ScorecardResult],
     rubric: Rubric,
+    *,
+    pass_threshold: float = 3.5,
 ) -> ScoreEvalSummary:
     """Align predicted scorecards to golden human labels by dialog_id and evaluate."""
     pred_by_id = {p.dialog_id: p for p in predictions}
@@ -241,9 +458,20 @@ def evaluate_score_accuracy(
     qwk_vals = [m.qwk for m in per_dimension.values() if m.qwk is not None]
     macro_qwk = round(sum(qwk_vals) / len(qwk_vals), 4) if qwk_vals else None
 
+    pass_fail = compute_pass_fail_metrics(overall_true, overall_pred, threshold=pass_threshold)
+    critical_failures = {
+        dim_name: compute_critical_failure_recall(paired, dim_name, max_score_cutoff=2)
+        for dim_name in ("compliance", "empathy")
+        if dim_name in rubric.dimension_names
+    }
+    by_category = compute_category_slices(paired)
+
     return ScoreEvalSummary(
         overall=overall_metrics,
         per_dimension=per_dimension,
         macro_dimension_mae=macro_mae,
         macro_dimension_qwk=macro_qwk,
+        pass_fail=pass_fail,
+        critical_failures=critical_failures,
+        by_category=by_category,
     )

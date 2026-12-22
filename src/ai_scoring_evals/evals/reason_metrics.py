@@ -578,6 +578,116 @@ def llm_judge_scorecard(
     )
 
 
+_ENTITY_PATTERN = re.compile(
+    r"(?:#[A-Z0-9-]{3,}|\$\d+(?:\.\d{2})?|\b[A-Z]{2,4}-\d{3,}\b|\b\d+(?:\.\d+)?(?:-day|-hour|\s*(?:days?|hours?|minutes?))?\b|\b(?:cvv|cvc|ssn|pii|password|otp|jwt|idp|sso|dns|ttl|502|503|403)\b)",
+    flags=re.IGNORECASE,
+)
+
+
+def extract_key_entities(text: str) -> set[str]:
+    """Extract salient identifiers, amounts, numbers, and security/tech terms."""
+    return {m.group(0).lower().strip() for m in _ENTITY_PATTERN.finditer(text)}
+
+
+@dataclass(frozen=True)
+class DimensionAlignment:
+    """Lexical and entity overlap between AI rationale (+ evidence) and human reference rationale."""
+
+    dimension: str
+    token_precision: float
+    token_recall: float
+    token_f1: float
+    token_jaccard: float
+    entity_recall: float | None
+    matched_entities: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "dimension": self.dimension,
+            "token_precision": self.token_precision,
+            "token_recall": self.token_recall,
+            "token_f1": self.token_f1,
+            "token_jaccard": self.token_jaccard,
+            "entity_recall": self.entity_recall,
+            "matched_entities": list(self.matched_entities),
+        }
+
+
+@dataclass(frozen=True)
+class RationaleAlignmentEval:
+    """Dataset- or dialog-level comparison of AI rationales vs human reference rationales."""
+
+    dimensions_compared: int
+    mean_token_precision: float
+    mean_token_recall: float
+    mean_token_f1: float
+    mean_token_jaccard: float
+    mean_entity_recall: float | None
+    per_dimension: dict[str, DimensionAlignment]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "dimensions_compared": self.dimensions_compared,
+            "mean_token_precision": self.mean_token_precision,
+            "mean_token_recall": self.mean_token_recall,
+            "mean_token_f1": self.mean_token_f1,
+            "mean_token_jaccard": self.mean_token_jaccard,
+            "mean_entity_recall": self.mean_entity_recall,
+            "per_dimension": {k: v.to_dict() for k, v in self.per_dimension.items()},
+        }
+
+
+def evaluate_rationale_alignment(
+    scorecard: ScorecardResult,
+    reference_rationales: dict[str, str],
+) -> RationaleAlignmentEval | None:
+    """Compare AI dimension rationales (and cited evidence) against human reference rationales."""
+    per_dim: dict[str, DimensionAlignment] = {}
+    for ds in scorecard.dimension_scores:
+        ref_text = reference_rationales.get(ds.dimension, "").strip()
+        if not ref_text:
+            continue
+        ai_text = " ".join([ds.rationale, *(ev.quote for ev in ds.evidence)])
+        ai_tokens = _content_tokens(ai_text)
+        ref_tokens = _content_tokens(ref_text)
+        common = ai_tokens & ref_tokens
+
+        prec = (len(common) / len(ai_tokens)) if ai_tokens else 0.0
+        rec = (len(common) / len(ref_tokens)) if ref_tokens else 0.0
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        jac = _jaccard(ai_tokens, ref_tokens)
+
+        ref_entities = extract_key_entities(ref_text)
+        ai_entities = extract_key_entities(ai_text)
+        matched = sorted(ref_entities & ai_entities)
+        ent_rec = (len(matched) / len(ref_entities)) if ref_entities else None
+
+        per_dim[ds.dimension] = DimensionAlignment(
+            dimension=ds.dimension,
+            token_precision=round(prec, 4),
+            token_recall=round(rec, 4),
+            token_f1=round(f1, 4),
+            token_jaccard=round(jac, 4),
+            entity_recall=round(ent_rec, 4) if ent_rec is not None else None,
+            matched_entities=tuple(matched),
+        )
+
+    if not per_dim:
+        return None
+
+    n = len(per_dim)
+    ent_vals = [d.entity_recall for d in per_dim.values() if d.entity_recall is not None]
+    return RationaleAlignmentEval(
+        dimensions_compared=n,
+        mean_token_precision=round(sum(d.token_precision for d in per_dim.values()) / n, 4),
+        mean_token_recall=round(sum(d.token_recall for d in per_dim.values()) / n, 4),
+        mean_token_f1=round(sum(d.token_f1 for d in per_dim.values()) / n, 4),
+        mean_token_jaccard=round(sum(d.token_jaccard for d in per_dim.values()) / n, 4),
+        mean_entity_recall=round(sum(ent_vals) / len(ent_vals), 4) if ent_vals else None,
+        per_dimension=per_dim,
+    )
+
+
 @dataclass(frozen=True)
 class DialogReasonEval:
     """Complete reason quality evaluation for one dialog scorecard."""
@@ -588,6 +698,7 @@ class DialogReasonEval:
     consistency: ConsistencyEval
     judge: JudgeRubricEval
     composite_reason_score: float
+    human_alignment: RationaleAlignmentEval | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -597,6 +708,9 @@ class DialogReasonEval:
             "rubric_coverage": self.rubric_coverage.to_dict(),
             "consistency": self.consistency.to_dict(),
             "judge": self.judge.to_dict(),
+            "human_alignment": (
+                self.human_alignment.to_dict() if self.human_alignment else None
+            ),
         }
 
 
@@ -618,6 +732,9 @@ class ReasonEvalSummary:
     composite_reason_score: float
     cross_run_stability: CrossRunStabilityEval | None
     per_dialog: tuple[DialogReasonEval, ...]
+    mean_human_alignment_f1: float | None = None
+    mean_human_alignment_jaccard: float | None = None
+    mean_human_entity_recall: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -633,6 +750,9 @@ class ReasonEvalSummary:
             "judge_criteria_means": dict(self.judge_criteria_means),
             "judge_backend": self.judge_backend,
             "composite_reason_score": self.composite_reason_score,
+            "mean_human_alignment_f1": self.mean_human_alignment_f1,
+            "mean_human_alignment_jaccard": self.mean_human_alignment_jaccard,
+            "mean_human_entity_recall": self.mean_human_entity_recall,
             "cross_run_stability": (
                 self.cross_run_stability.to_dict() if self.cross_run_stability else None
             ),
@@ -645,6 +765,7 @@ def evaluate_reason_quality_one(
     scorecard: ScorecardResult,
     rubric: Rubric,
     judge_backend: ScoringBackend | None = None,
+    reference_rationales: dict[str, str] | None = None,
 ) -> DialogReasonEval:
     """Run all reason quality evaluations on a single dialog scorecard."""
     grounding = evaluate_grounding(dialog, scorecard)
@@ -655,6 +776,12 @@ def evaluate_reason_quality_one(
         judge = llm_judge_scorecard(dialog, scorecard, rubric, judge_backend)
     else:
         judge = heuristic_judge_scorecard(dialog, scorecard, rubric, grounding, coverage, consistency)
+
+    human_alignment = (
+        evaluate_rationale_alignment(scorecard, reference_rationales)
+        if reference_rationales
+        else None
+    )
 
     composite = (
         0.30 * grounding.grounding_score
@@ -669,6 +796,7 @@ def evaluate_reason_quality_one(
         consistency=consistency,
         judge=judge,
         composite_reason_score=round(composite, 4),
+        human_alignment=human_alignment,
     )
 
 
@@ -679,6 +807,7 @@ def evaluate_reason_quality(
     *,
     judge_backend: ScoringBackend | None = None,
     cross_run_batches: Sequence[Sequence[ScorecardResult]] | None = None,
+    reference_rationales_by_id: dict[str, dict[str, str]] | None = None,
 ) -> ReasonEvalSummary:
     """Aggregate reason quality metrics across a dataset of dialogs and scorecards."""
     card_by_id = {sc.dialog_id: sc for sc in scorecards}
@@ -686,8 +815,19 @@ def evaluate_reason_quality(
     for dialog in dialogs:
         card = card_by_id.get(dialog.dialog_id)
         if card is not None:
+            ref_rats = (
+                reference_rationales_by_id.get(dialog.dialog_id)
+                if reference_rationales_by_id
+                else None
+            )
             per_dialog.append(
-                evaluate_reason_quality_one(dialog, card, rubric, judge_backend=judge_backend)
+                evaluate_reason_quality_one(
+                    dialog,
+                    card,
+                    rubric,
+                    judge_backend=judge_backend,
+                    reference_rationales=ref_rats,
+                )
             )
 
     if not per_dialog:
@@ -703,6 +843,22 @@ def evaluate_reason_quality(
         if cross_run_batches and len(cross_run_batches) >= 2
         else None
     )
+
+    aligned_items = [d.human_alignment for d in per_dialog if d.human_alignment is not None]
+    mean_f1 = (
+        round(sum(a.mean_token_f1 for a in aligned_items) / len(aligned_items), 4)
+        if aligned_items
+        else None
+    )
+    mean_jac = (
+        round(sum(a.mean_token_jaccard for a in aligned_items) / len(aligned_items), 4)
+        if aligned_items
+        else None
+    )
+    ent_items = [
+        a.mean_entity_recall for a in aligned_items if a.mean_entity_recall is not None
+    ]
+    mean_ent = round(sum(ent_items) / len(ent_items), 4) if ent_items else None
 
     return ReasonEvalSummary(
         count=n,
@@ -721,4 +877,7 @@ def evaluate_reason_quality(
         composite_reason_score=round(sum(d.composite_reason_score for d in per_dialog) / n, 4),
         cross_run_stability=stability,
         per_dialog=tuple(per_dialog),
+        mean_human_alignment_f1=mean_f1,
+        mean_human_alignment_jaccard=mean_jac,
+        mean_human_entity_recall=mean_ent,
     )
