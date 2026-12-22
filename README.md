@@ -6,6 +6,8 @@ Research & prototypes for AI product opportunities.
 
 A zero-dependency Python toolkit for scoring **human–agent customer support dialogs** with a weighted multi-dimensional QA scorecard and evaluating both **score accuracy** and **rationale quality**.
 
+> **Living Docs:** See [`plan/`](plan/README.md) for the current [implementation plan](plan/implementation-plan.md), [bug & gap log](plan/bugs.md), and [project learnings](plan/learnings.md).
+
 ### Features
 
 1. **Pluggable Scoring Backends**
