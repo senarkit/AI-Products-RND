@@ -1824,3 +1824,337 @@ details.raw-json pre {
 .mb-2 { margin-bottom: 8px; }
 .text-muted { color: var(--text-muted); }
 .text-sm { font-size: 12px; }
+
+/* ==========================================================================
+   V3.3 VISUAL POLISH & RICH TOOLTIP SYSTEM
+   ========================================================================== */
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 380px at 50% -120px, rgba(79, 70, 229, 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 240px at 88% -80px, rgba(16, 185, 129, 0.05), transparent 65%);
+  background-attachment: fixed;
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 80% 380px at 50% -120px, rgba(99, 102, 241, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 240px at 88% -80px, rgba(52, 211, 153, 0.07), transparent 65%);
+}
+
+/* Frosted sticky header */
+.top-header {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+[data-theme="dark"] .top-header {
+  background: rgba(17, 24, 39, 0.86);
+}
+
+.brand-mark {
+  background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.btn-ghost-tip {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+  padding: 5px 10px 5px 7px;
+  font-size: 12px;
+}
+
+.btn-ghost-tip:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btn-ghost-tip:hover .help-btn-mini {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.help-btn-mini {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Tab icons & smooth reveal */
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tab-icon {
+  opacity: 0.72;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.tab-btn:hover .tab-icon,
+.tab-btn.active .tab-icon {
+  opacity: 1;
+}
+
+.tab-btn.active .tab-icon {
+  transform: translateY(-0.5px);
+}
+
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-panel.active {
+  animation: panelReveal 0.22s ease-out;
+}
+
+/* Elevated cards & subtle interactive lift */
+.card {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #7c3aed);
+  opacity: 0.85;
+}
+
+.kpi-card.kpi-green::before {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+
+.kpi-card.kpi-amber::before {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.kpi-card.kpi-red::before {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+.verdict-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.verdict-card.verdict-allow {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, var(--bg-surface) 42%);
+}
+
+.verdict-card.verdict-warn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.07) 0%, var(--bg-surface) 42%);
+}
+
+.verdict-card.verdict-block {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.07) 0%, var(--bg-surface) 42%);
+}
+
+.agent-chip {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.agent-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+/* Crisp table polish */
+.data-table thead th {
+  font-size: 10.75px;
+  letter-spacing: 0.045em;
+  background: var(--bg-subtle);
+}
+
+.data-table tbody tr {
+  transition: background 0.12s ease;
+}
+
+.data-table tbody tr:hover {
+  background: var(--accent-soft);
+}
+
+/* Polished "?" help button */
+.help-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: help;
+  vertical-align: middle;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.help-btn:hover,
+.help-btn:focus-visible,
+.help-btn.pinned {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+  outline: none;
+}
+
+/* Rich Structured Tooltip Popover */
+.tooltip-popover {
+  position: fixed;
+  z-index: 9999;
+  max-width: 310px;
+  min-width: 210px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.30);
+  font-size: 12px;
+  line-height: 1.48;
+  pointer-events: auto;
+  animation: ttFadeIn 0.13s ease-out;
+}
+
+[data-theme="dark"] .tooltip-popover {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: rgba(129, 140, 248, 0.35);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes ttFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tt-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tt-body {
+  color: #cbd5e1;
+}
+
+.tt-hint {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 11px;
+  color: #93c5fd;
+  font-weight: 500;
+}
+
+/* Inline legend note for messy raw HTML entities */
+.entity-note {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section-intro-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  margin-bottom: 16px;
+}
+
+.section-intro-bar strong {
+  color: var(--accent);
+}
+
+/* Calibration chart breathing room */
+.cal-chart-svg {
+  overflow: visible;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Better mobile spacing */
+@media (max-width: 720px) {
+  .header-inner {
+    padding: 10px 14px;
+  }
+  .btn-ghost-tip span:last-child {
+    display: none;
+  }
+  .btn-ghost-tip {
+    padding: 5px 7px;
+  }
+}

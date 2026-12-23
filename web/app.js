@@ -129,8 +129,12 @@
     return "";
   }
 
-  function helpBtn(text) {
-    return `<button type="button" class="help-btn" data-tooltip="${esc(text)}" aria-label="${esc(text)}">?</button>`;
+  function helpBtn(titleOrText, body, hint) {
+    if (body === undefined) {
+      return `<button type="button" class="help-btn" data-tooltip="${esc(titleOrText)}" aria-label="${esc(titleOrText)}">?</button>`;
+    }
+    const hintAttr = hint ? ` data-tooltip-hint="${esc(hint)}"` : "";
+    return `<button type="button" class="help-btn" data-tooltip-title="${esc(titleOrText)}" data-tooltip="${esc(body)}"${hintAttr} aria-label="${esc(titleOrText)}: ${esc(body)}">?</button>`;
   }
 
   function showBanner(htmlMessage, kind = "info", dismissible = true) {
@@ -179,47 +183,89 @@
     }
   }
 
-  /* ---------- Tooltips ---------- */
+  /* ---------- Rich Structured Tooltips (Hover, Focus & Click-Pin) ---------- */
   function initTooltips() {
     const pop = document.getElementById("tooltipPopover");
     if (!pop) return;
+    let pinnedTarget = null;
 
-    function show(target) {
+    function renderPop(target) {
+      const title = target.getAttribute("data-tooltip-title");
       const text = target.getAttribute("data-tooltip");
-      if (!text) return;
-      pop.textContent = text;
-      pop.classList.remove("hidden");
+      const hint = target.getAttribute("data-tooltip-hint");
+      if (!text && !title) return false;
+      const parts = [];
+      if (title) parts.push(`<div class="tt-title"><span>${esc(title)}</span></div>`);
+      if (text) parts.push(`<div class="tt-body">${esc(text)}</div>`);
+      if (hint) parts.push(`<div class="tt-hint">${esc(hint)}</div>`);
+      pop.innerHTML = parts.join("");
+      return true;
+    }
+
+    function position(target) {
       const r = target.getBoundingClientRect();
       const pr = pop.getBoundingClientRect();
       let left = r.left + r.width / 2 - pr.width / 2;
-      left = Math.max(10, Math.min(window.innerWidth - pr.width - 10, left));
-      let top = r.bottom + 8;
-      if (top + pr.height > window.innerHeight - 10) {
-        top = r.top - pr.height - 8;
+      left = Math.max(12, Math.min(window.innerWidth - pr.width - 12, left));
+      let top = r.bottom + 9;
+      if (top + pr.height > window.innerHeight - 12) {
+        top = r.top - pr.height - 9;
       }
       pop.style.left = `${left}px`;
-      pop.style.top = `${Math.max(8, top)}px`;
+      pop.style.top = `${Math.max(10, top)}px`;
     }
 
-    function hide() {
+    function show(target) {
+      if (!renderPop(target)) return;
+      pop.classList.remove("hidden");
+      position(target);
+    }
+
+    function hide(force = false) {
+      if (pinnedTarget && !force) return;
+      if (pinnedTarget) {
+        pinnedTarget.classList.remove("pinned");
+        pinnedTarget = null;
+      }
       pop.classList.add("hidden");
     }
 
     document.addEventListener("mouseover", (e) => {
       const t = e.target.closest("[data-tooltip]");
-      if (t) show(t);
+      if (t && !pinnedTarget) show(t);
     });
     document.addEventListener("mouseout", (e) => {
-      if (e.target.closest("[data-tooltip]")) hide();
+      if (e.target.closest("[data-tooltip]") && !pinnedTarget) hide();
     });
     document.addEventListener("focusin", (e) => {
       const t = e.target.closest("[data-tooltip]");
-      if (t) show(t);
+      if (t && !pinnedTarget) show(t);
     });
     document.addEventListener("focusout", (e) => {
-      if (e.target.closest("[data-tooltip]")) hide();
+      if (e.target.closest("[data-tooltip]") && !pinnedTarget) hide();
     });
-    window.addEventListener("scroll", hide, true);
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-tooltip]");
+      if (t) {
+        e.stopPropagation();
+        if (pinnedTarget === t) {
+          hide(true);
+        } else {
+          if (pinnedTarget) pinnedTarget.classList.remove("pinned");
+          pinnedTarget = t;
+          t.classList.add("pinned");
+          show(t);
+        }
+        return;
+      }
+      if (!e.target.closest("#tooltipPopover")) {
+        hide(true);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hide(true);
+    });
+    window.addEventListener("scroll", () => hide(true), true);
   }
 
   /* ---------- Tab Navigation ---------- */
@@ -432,13 +478,14 @@
 
     container.innerHTML = `
       <!-- Traffic-Light Verdict Banner -->
-      <div class="verdict-banner ${vClass}">
+      <div class="verdict-banner verdict-card ${vClass}">
         <div class="verdict-top">
           <div class="verdict-left">
             <div class="traffic-dot" aria-hidden="true">${vGlyph}</div>
             <div>
               <div class="verdict-title-row">
                 <h2 class="verdict-headline">${esc(TIER_LABELS[state.selectedTier] || state.selectedTier.toUpperCase())}: ${esc(verdict)}</h2>
+                ${helpBtn("Release Readiness Verdict", "Final go / no-go decision from GovernanceGateAgent (L6) based on the selected deployment tier.", "Switch between DEV, STAGING, and PROD_RELEASE on the right to see how stricter SLAs affect this run.")}
                 <span class="pill ${statusPillClass(verdict)}">${gate.passed_count ?? 0} / ${gate.total_count ?? checks.length} gates passed</span>
                 ${gate.blockers_failed > 0 ? `<span class="pill pill-red">${gate.blockers_failed} blocker(s) failed</span>` : ""}
                 ${gate.warnings_count > 0 ? `<span class="pill pill-amber">${gate.warnings_count} warning(s)</span>` : ""}
@@ -468,57 +515,16 @@
             </div>
           </div>
         </div>
-
-        <div class="verdict-gates-drawer">
-          <div class="gate-filter-bar">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:12.5px;">Gate Checks (${filteredChecks.length} of ${checks.length})</strong>
-              ${helpBtn("Each release tier enforces stricter quality thresholds. Blockers halt deployment; warnings flag items for human review.")}
-            </div>
-            <div class="segmented">
-              ${[
-                ["all", `All (${checks.length})`],
-                ["failed", `Failed (${checks.filter((c) => !c.passed).length})`],
-                ["blockers", `Blockers (${checks.filter((c) => !c.passed && c.severity === "blocker").length})`],
-                ["passed", `Passed (${checks.filter((c) => c.passed).length})`],
-              ].map(([key, label]) => `<button type="button" class="seg-btn ${state.gateFilter === key ? "active" : ""}" data-gate-filter="${key}">${label}</button>`).join("")}
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Gate</th>
-                  <th>Severity</th>
-                  <th>Rule</th>
-                  <th class="num">Actual</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${filteredChecks.length ? filteredChecks.map((c) => `
-                  <tr class="clickable-row" data-gate-name="${esc(c.name)}" title="Click to jump to related view">
-                    <td><code>${esc(c.name)}</code></td>
-                    <td><span class="pill ${c.severity === "blocker" ? "pill-red" : "pill-amber"}">${esc(titleCase(c.severity || "blocker"))}</span></td>
-                    <td class="mono">${esc(c.operator)} ${esc(c.threshold)}</td>
-                    <td class="num"><strong>${typeof c.actual === "number" ? fmtNum(c.actual, 4) : esc(c.actual)}</strong></td>
-                    <td><span class="pill ${c.passed ? "pill-green" : c.severity === "blocker" ? "pill-red" : "pill-amber"}">${c.passed ? "PASS" : c.severity === "blocker" ? "BLOCK" : "WARN"}</span></td>
-                  </tr>
-                `).join("") : `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px;">No gates match this filter.</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
 
-      <!-- 4 Executive KPI Cards -->
+      <!-- 4 Executive KPI Cards (Above the Fold!) -->
       <div class="grid-4">
         <!-- KPI 1: Score Accuracy -->
-        <div class="kpi-card">
+        <div class="kpi-card ${ov.mae <= 0.5 ? "kpi-green" : ov.mae <= 0.75 ? "kpi-amber" : "kpi-red"}">
           <div>
             <div class="kpi-head">
               <span class="kpi-label">Score Accuracy</span>
-              ${helpBtn("Mean Absolute Error (MAE) between AI and Human overall scores on the 1–5 scale. Lower is better (0.00 = exact match).")}
+              ${helpBtn("Score Accuracy (MAE)", "Average absolute difference between AI overall scores and Human QA overall scores on the 1–5 scale, with a 95% bootstrap confidence interval.", "Lower is better · 0.00 = exact match · < 0.45 = strong alignment.")}
             </div>
             <div class="kpi-value-row mt-2">
               <span class="kpi-value">${fmtNum(ov.mae, 3)}</span>
@@ -534,11 +540,11 @@
         </div>
 
         <!-- KPI 2: Agreement -->
-        <div class="kpi-card">
+        <div class="kpi-card ${ov.qwk >= 0.85 ? "kpi-green" : ov.qwk >= 0.7 ? "kpi-amber" : "kpi-red"}">
           <div>
             <div class="kpi-head">
               <span class="kpi-label">Human–AI Agreement</span>
-              ${helpBtn("Quadratic Weighted Kappa (QWK) measures ordinal agreement beyond chance (1.0 = perfect). Krippendorff's α and Linear κ confirm robustness.")}
+              ${helpBtn("Inter-Rater Agreement (QWK / α / κ)", "Quadratic Weighted Kappa (QWK) measures how closely AI matches human ratings beyond random chance. Krippendorff's α and Linear κ double-check robustness across ordinal scores.", "1.00 = perfect · > 0.80 = enterprise-grade · 0.00 = chance.")}
             </div>
             <div class="kpi-value-row mt-2">
               <span class="kpi-value">${fmtNum(ov.qwk, 3)}</span>
@@ -554,11 +560,11 @@
         </div>
 
         <!-- KPI 3: Critical Safety & Calibration -->
-        <div class="kpi-card">
+        <div class="kpi-card ${(compRec.recall ?? 0) >= 0.9 && (cal.ece ?? 1) <= 0.08 ? "kpi-green" : (compRec.recall ?? 0) >= 0.6 ? "kpi-amber" : "kpi-red"}">
           <div>
             <div class="kpi-head">
               <span class="kpi-label">Critical Safety &amp; Calibration</span>
-              ${helpBtn("Expected Calibration Error (ECE) checks if score probabilities match human rates. Recall shows % of severe human failures (≤2) caught by AI.")}
+              ${helpBtn("Critical Safety & Calibration", "Pass/Fail F1 tracks binary pass accuracy (≥ 3.5). Recall measures what % of severe human failures (score ≤ 2) the AI successfully caught. ECE checks if AI confidence matches real human rates.", "Target: 100% Compliance recall, 0% False Pass, ECE < 0.08.")}
             </div>
             <div class="kpi-value-row mt-2">
               <span class="kpi-value">${fmtPct(pf.f1, 0)}</span>
@@ -585,7 +591,7 @@
           <div>
             <div class="kpi-head">
               <span class="kpi-label">Human QA Routing</span>
-              ${helpBtn("High-confidence clean dialogs auto-approve; critical fails, compliance/empathy drops, and arithmetic mismatches escalate to human QA.")}
+              ${helpBtn("AQM Routing & Stratified Sample", "Clean, high-confidence conversations are auto-approved; risky, borderline, or compliance-flagged dialogs escalate to Human QA. The stratified sample supports your Quality Team's independent 5% audit.", "Click 'Inspect Escalated Queue' below to review flagged records.")}
             </div>
             <div class="kpi-value-row mt-2">
               <span class="kpi-value">${fmtPct(autoRate, 0)}</span>
@@ -613,7 +619,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">7-Agent Pipeline Execution (L0 &rarr; L6) ${helpBtn("Click any agent card to jump to its full trace, SHA-256 input/output hashes, metrics, and warnings.")}</h3>
+            <h3 class="card-title">7-Agent Pipeline Execution (L0 &rarr; L6) ${helpBtn("7-Agent Orchestrated Pipeline", "Each layer is a specialized single-responsibility agent coordinated by LeadOrchestrator: L0 cleans & quarantines, L1 researches journey policy, L2 scores dialogue, L3 audits evidence, L4 runs stats, L5 diagnoses & routes, L6 enforces release gates.", "Click any agent card to jump straight to its full trace and SHA-256 lineage.")}</h3>
             <p class="card-subtitle">Total runtime: <strong class="mono">${fmtNum(d.pipeline_trace?.total_latency_ms, 2)} ms</strong> &middot; Click any step to inspect trace details</p>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="jumpTraceBtn">Open Full Trace &rarr;</button>
@@ -645,7 +651,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Model &amp; Data Quarantine Card ${helpBtn("Enforces leakage-free evaluation: only cleaned dialogue and journey taxonomy enter the scorer; resolution labels and human grades stay quarantined.")}</h3>
+              <h3 class="card-title">Model &amp; Data Quarantine Card ${helpBtn("Model & Data Quarantine Boundary", "Shows the exact fields permitted inside scoring versus extra fields held back in passthrough metadata so outcomes like 'resolved' and human labels never leak into AI scores.", "Quarantined fields remain available to your Quality Team during human QA review.")}</h3>
               <p class="card-subtitle">Rubric: <code>${esc(mc.rubric_name || d.rubric_name || "customer_support_qa_v1")}</code> &middot; Model: <code>${esc(mc.model || d.model || "—")}</code></p>
             </div>
           </div>
@@ -678,7 +684,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Actionable QA Recommendations</h3>
+              <h3 class="card-title">Actionable QA Recommendations ${helpBtn("Automated QA Recommendations", "Plain-English next steps generated by DiagnosticsAgent (L5) and EvidenceAuditorAgent (L3) highlighting the fastest levers to improve score accuracy, grounding, or safety recall.", "Use these to prioritize rubric updates, prompt tuning, or golden dataset expansion.")}</h3>
               <p class="card-subtitle">Generated by DiagnosticsAgent (L5) &amp; EvidenceAuditorAgent (L3)</p>
             </div>
           </div>
@@ -707,6 +713,49 @@
           <div class="mt-3" style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="openEscalatedBtn">Inspect Escalated Queue (${routing.escalated_count ?? 0}) &rarr;</button>
             <button type="button" class="btn btn-secondary btn-sm" id="openCompareBtn">View Baseline Comparison</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Gate Checks Card -->
+      <div class="card">
+        <div class="verdict-gates-drawer" style="margin-top:0;padding-top:0;border-top:none;">
+          <div class="gate-filter-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 class="card-title" style="font-size:14.5px;">Detailed Gate Checks (${filteredChecks.length} of ${checks.length}) ${helpBtn("Automated Release Gate Checks", "Individual pass/fail checks enforced for the selected tier (DEV, STAGING, or PROD_RELEASE).", "Blocker failures stop release promotion; Warning failures alert reviewers without blocking.")}</h3>
+            </div>
+            <div class="segmented">
+              ${[
+                ["all", `All (${checks.length})`],
+                ["failed", `Failed (${checks.filter((c) => !c.passed).length})`],
+                ["blockers", `Blockers (${checks.filter((c) => !c.passed && c.severity === "blocker").length})`],
+                ["passed", `Passed (${checks.filter((c) => c.passed).length})`],
+              ].map(([key, label]) => `<button type="button" class="seg-btn ${state.gateFilter === key ? "active" : ""}" data-gate-filter="${key}">${label}</button>`).join("")}
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gate ${helpBtn("Gate Metric", "Specific accuracy, reliability, safety, or sample-size rule audited before release.")}</th>
+                  <th>Severity ${helpBtn("Severity Level", "Blocker gates halt deployment when failed. Warn gates flag concerns for QA leadership.")}</th>
+                  <th>Rule</th>
+                  <th class="num">Actual</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredChecks.length ? filteredChecks.map((c) => `
+                  <tr class="clickable-row" data-gate-name="${esc(c.name)}" title="Click to jump to related view">
+                    <td><code>${esc(c.name)}</code></td>
+                    <td><span class="pill ${c.severity === "blocker" ? "pill-red" : "pill-amber"}">${esc(titleCase(c.severity || "blocker"))}</span></td>
+                    <td class="mono">${esc(c.operator)} ${esc(c.threshold)}</td>
+                    <td class="num"><strong>${typeof c.actual === "number" ? fmtNum(c.actual, 4) : esc(c.actual)}</strong></td>
+                    <td><span class="pill ${c.passed ? "pill-green" : c.severity === "blocker" ? "pill-red" : "pill-amber"}">${c.passed ? "PASS" : c.severity === "blocker" ? "BLOCK" : "WARN"}</span></td>
+                  </tr>
+                `).join("") : `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px;">No gates match this filter.</td></tr>`}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -782,7 +831,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Pipeline Execution Trace</h2>
+              <h2 class="card-title">Pipeline Execution Trace ${helpBtn("Immutable Pipeline Trace", "Ordered execution log showing every specialist agent from L0 (Ingestion & Cleaning) to L6 (Governance Gate), how long it took, and what it found.", "Click any segment in the latency bar or step in the left timeline to inspect details.")}</h2>
               <p class="card-subtitle">Run ID: <code>${esc(trace.run_id)}</code> &middot; Schema v${esc(trace.schema_version)} &middot; Tier: <code>${esc((trace.tier || "").toUpperCase())}</code> &middot; Total: <strong class="mono">${fmtNum(trace.total_latency_ms, 2)} ms</strong></p>
             </div>
             <span class="pill pill-accent">${events.length} Agents Executed</span>
@@ -825,7 +874,7 @@
               <div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span class="layer-tag">${esc(ev.layer)}</span>
-                  <h3 class="card-title" style="font-size:16px;">${esc(ev.agent)}</h3>
+                  <h3 class="card-title" style="font-size:16px;">${esc(ev.agent)} ${helpBtn("Agent Step Audit Card", "Shows exactly what this specialist agent produced, its execution status, timing, warnings, and cryptographic lineage hashes.", "Input & Output SHA-256 hashes prove no step tampered with data silently.")}</h3>
                   <span class="pill ${statusPillClass(ev.status)}">${esc(ev.status)}</span>
                 </div>
                 <p class="card-subtitle">Trace ID: <code>${esc(ev.trace_id)}</code> &middot; Started: <code>${esc(ev.started_at_utc)}</code></p>
@@ -840,7 +889,7 @@
 
             <div class="kv-grid mt-3">
               <div class="kv-tile">
-                <div class="kv-label">Input Hash (SHA-256)</div>
+                <div class="kv-label">Input Hash (SHA-256) ${helpBtn("Cryptographic Input Fingerprint", "Short SHA-256 digest of the data entering this agent for reproducible audit trails.")}</div>
                 <div class="kv-value" style="font-size:12px;">${esc(ev.input_hash || "—")}</div>
               </div>
               <div class="kv-tile">
@@ -903,7 +952,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Layer 0 Messy-Input Cleaning Showcase <span class="pill pill-mono">${esc(raw.journey_id)}</span></h3>
+              <h3 class="card-title">Layer 0 Messy-Input Cleaning Showcase <span class="pill pill-mono">${esc(raw.journey_id)}</span> ${helpBtn("Pre-Redaction Safety Ordering", "Demonstrates how IngestionCleanerAgent (L0) handles noisy real-world transcripts: collapses Agent 1/2 to 'agent', removes SYSTEM/duplicate noise, scans for PII leaks FIRST, then masks real PII while preserving order IDs & policy nouns.", "Zero raw PII leaves Layer 0, yet compliance violations remain 100% detectable.")}</h3>
               <p class="card-subtitle">${esc(raw.journey_name)} &middot; ${esc(raw.journey_l3)} / ${esc(raw.journey_l4)} &middot; ${audit.raw_turn_count ?? "?"} raw turns &rarr; ${audit.cleaned_turn_count ?? turns.length} cleaned turns</p>
             </div>
             <div class="chip-list">
@@ -916,6 +965,7 @@
             <div>
               <div class="kv-label mb-2">Raw Uncleaned Transcript (Untrusted Input)</div>
               <pre class="raw-transcript-box">${esc(raw.raw_transcript)}</pre>
+              <div class="entity-note"><span class="pill pill-mono" style="font-size:10px;padding:1px 6px;">Note</span> HTML entities like <code>&amp;amp;</code> appear verbatim from the raw webhook payload and are unescaped to <code>&amp;</code> on the right.</div>
             </div>
             <div>
               <div class="kv-label mb-2">Cleaned &amp; Redacted Dialogue (Sent to L1/L2)</div>
@@ -935,14 +985,14 @@
 
           <div class="grid-3 mt-3">
             <div class="io-box" style="background:var(--red-bg);border-color:var(--red-border);">
-              <div class="io-box-title" style="color:var(--red-text);">Pre-Redaction Compliance Signals (${signals.length})</div>
+              <div class="io-box-title" style="color:var(--red-text);">Pre-Redaction Compliance Signals (${signals.length}) ${helpBtn("Value-Free Leak Flags", "Detected in memory BEFORE masking PII so raw card/email leaks stay catchable without ever storing raw sensitive values.")}</div>
               <div class="chip-list">
                 ${signals.length ? signals.map((s) => `<span class="pill pill-red pill-mono">T${esc(s.turn_id)} ${esc(s.signal)}</span>`).join("") : `<span class="text-muted text-sm">None</span>`}
               </div>
             </div>
 
             <div class="io-box">
-              <div class="io-box-title">PII Redactions (${redactions.length})</div>
+              <div class="io-box-title">PII Redactions (${redactions.length}) ${helpBtn("Deterministic PII Masking", "Sensitive values (card numbers, emails, phones, addresses, SSNs, secrets) are replaced with safe placeholders before leaving Layer 0.")}</div>
               <div class="chip-list">
                 ${redactions.length ? redactions.map((r) => `<span class="pill pill-amber pill-mono">T${esc(r.turn_id)} ${esc(r.placeholder)} ×${esc(r.count)}</span>`).join("") : `<span class="text-muted text-sm">None</span>`}
               </div>
@@ -1016,11 +1066,11 @@
       return `<div class="empty-state">No calibration bins available.</div>`;
     }
     const W = 520;
-    const H = 215;
+    const H = 228;
     const padL = 42;
     const padR = 16;
-    const padT = 22;
-    const padB = 42;
+    const padT = 32;
+    const padB = 44;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const groupW = plotW / bins.length;
@@ -1034,8 +1084,10 @@
 
     const bars = bins.map((b, i) => {
       const cx = padL + groupW * i + groupW / 2;
-      const predH = Math.max(2, (Number(b.avg_pred) || 0) * plotH);
-      const actH = Math.max(2, (Number(b.avg_actual) || 0) * plotH);
+      const predVal = Math.max(0, Math.min(1, Number(b.avg_pred) || 0));
+      const actVal = Math.max(0, Math.min(1, Number(b.avg_actual) || 0));
+      const predH = Math.max(2, predVal * plotH);
+      const actH = Math.max(2, actVal * plotH);
       const predY = padT + plotH - predH;
       const actY = padT + plotH - actH;
       return `
@@ -1046,8 +1098,8 @@
           <rect x="${cx + 2}" y="${actY}" width="${barW}" height="${actH}" rx="3" fill="var(--green)">
             <title>Bin ${esc(b.bin_label)} Actual: ${fmtPct(b.avg_actual, 1)} (n=${b.count})</title>
           </rect>
-          <text x="${cx}" y="${H - 22}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)" font-family="var(--font-mono)">Bin ${esc(b.bin_label)}</text>
-          <text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" font-family="var(--font-mono)">n=${b.count} · Δ${fmtNum(b.abs_gap, 2)}</text>
+          <text x="${cx}" y="${H - 23}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)" font-family="var(--font-mono)">Bin ${esc(b.bin_label)}</text>
+          <text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" font-family="var(--font-mono)">n=${b.count} · Δ${fmtNum(b.abs_gap, 2)}</text>
         </g>`;
     }).join("");
 
@@ -1094,7 +1146,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">5&times;5 Confusion Matrix Heatmap ${helpBtn("Rows = Human score (rounded 1–5); Columns = AI score (rounded 1–5). Diagonal cells are exact matches. Click any non-zero cell to list those records below.")}</h2>
+              <h2 class="card-title">5&times;5 Confusion Matrix Heatmap ${helpBtn("5×5 Confusion Matrix", "Rows are Human QA scores (rounded 1–5) and Columns are AI scores (rounded 1–5). Diagonal cells are exact matches; off-diagonal cells show misses.", "Click any non-zero cell to filter the exact matching conversations below.")}</h2>
               <p class="card-subtitle">Select dimension and click a cell to inspect matching dialogues</p>
             </div>
             <div class="segmented">
@@ -1138,7 +1190,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Calibration Reliability Strip ${helpBtn("Measures how closely normalized AI scores align with normalized Human scores across score buckets 1–5. Lower ECE, MCE, and Brier score indicate better calibration.")}</h2>
+              <h2 class="card-title">Calibration Reliability Strip ${helpBtn("Calibration Reliability", "Checks whether AI score levels match actual human averages across bins 1–5. Well-calibrated bars stay closely matched in height.", "Lower ECE, MCE, and Brier Score mean more trustworthy numeric scores.")}</h2>
               <p class="card-subtitle">Predicted vs actual normalized score reliability across bins 1..5</p>
             </div>
           </div>
@@ -1203,7 +1255,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Per-Dimension Accuracy Breakdown</h3>
+            <h3 class="card-title">Per-Dimension Accuracy Breakdown ${helpBtn("Dimension-Level Accuracy", "Compares AI vs Human ratings separately on Accuracy, Resolution, Empathy, Clarity, and Compliance so you can pinpoint exactly which QA skill needs tuning.", "Click any row to switch the 5×5 Confusion Matrix above to that dimension.")}</h3>
             <p class="card-subtitle">Macro Dim MAE: <strong class="mono">${fmtNum(se.macro_dimension_mae, 4)}</strong> &middot; Macro Dim QWK: <strong class="mono">${fmtNum(se.macro_dimension_qwk, 4)}</strong></p>
           </div>
         </div>
@@ -1213,15 +1265,15 @@
               <tr>
                 <th>Dimension</th>
                 <th class="num">n</th>
-                <th class="num">MAE</th>
-                <th class="num">RMSE</th>
-                <th class="num">Bias</th>
-                <th class="num">Pearson r</th>
-                <th class="num">Spearman <span style="text-transform:none">ρ</span></th>
-                <th class="num">QWK</th>
+                <th class="num">MAE ${helpBtn("MAE", "Mean Absolute Error on the 1–5 scale. Lower is better.")}</th>
+                <th class="num">RMSE ${helpBtn("RMSE", "Root Mean Squared Error — penalizes larger misses more heavily than MAE.")}</th>
+                <th class="num">Bias ${helpBtn("Bias (AI − Human)", "Positive means AI scores higher than humans on average; negative means stricter.")}</th>
+                <th class="num">Pearson r ${helpBtn("Pearson r", "Linear correlation from −1 to +1. Values > 0.85 indicate strong tracking.")}</th>
+                <th class="num">Spearman <span style="text-transform:none">ρ</span> ${helpBtn("Spearman ρ", "Rank-order correlation checking whether AI sorts best-to-worst dialogs like humans.")}</th>
+                <th class="num">QWK ${helpBtn("Quadratic Weighted Kappa", "Ordinal agreement beyond random chance (1.0 = exact match).")}</th>
                 <th class="num">Exact %</th>
                 <th class="num">±1 %</th>
-                <th class="num">Severe %</th>
+                <th class="num">Severe % ${helpBtn("Severe Error Rate", "Percentage of ratings off by 2 or more points (|AI − Human| ≥ 2). Target: 0%.")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1251,7 +1303,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Journey Slice Scorecards ${helpBtn("Slices highlight error concentration across customer journeys. Slices with fewer than 5 dialogs display a small-sample warning.")}</h3>
+            <h3 class="card-title">Journey Slice Scorecards ${helpBtn("Journey Slice Scorecards", "Groups accuracy by customer intent (Journey Name, L3 domain, or L4 leaf intent) so high-error journeys cannot hide inside a strong overall average.", "Amber Small sample (n<5) chips warn against over-interpreting tiny slices.")}</h3>
             <p class="card-subtitle">Sorted by highest MAE first &middot; ${sliceRows.length} slice(s)</p>
           </div>
           <div class="segmented">
@@ -1449,7 +1501,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Cleaned Dialogue Transcript &amp; Verbatim Evidence</h3>
+            <h3 class="card-title">Cleaned Dialogue Transcript &amp; Verbatim Evidence ${helpBtn("Dialogue & Verbatim Evidence", "The exact cleaned, PII-redacted conversation read by the AI scorer. Highlighted yellow spans are verbatim quotes cited to justify dimension scores.", "Use the dimension buttons on the right to isolate evidence for one QA skill at a time.")}</h3>
             <p class="card-subtitle">Highlighted spans are exact verbatim quotes cited by ScoringAgent (L2)</p>
           </div>
           <div class="segmented">
@@ -1483,7 +1535,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Layer 0 Cleaning Audit &amp; Quarantine Boundary</h3>
+            <h3 class="card-title">Layer 0 Cleaning Audit &amp; Quarantine Boundary ${helpBtn("Cleaning Audit & Quarantine", "Proves what Layer 0 cleaned and masked BEFORE scoring, and clearly separates extra fields (like resolved) that were blocked from entering the AI scorer.", "Quarantined fields stay intact for your Quality Team during human review.")}</h3>
             <p class="card-subtitle">Format: <code>${esc(ca.input_format || "—")}</code> &middot; ${ca.raw_turn_count ?? "?"} &rarr; ${ca.cleaned_turn_count ?? dialogue.length} turns</p>
           </div>
           <span class="pill ${ca.safe_to_score ? "pill-green" : "pill-red"}">${ca.safe_to_score ? "Safe to Score" : "Blocked"}</span>
@@ -1533,7 +1585,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Layer 1 Research Dossier</h3>
+            <h3 class="card-title">Layer 1 Research Dossier ${helpBtn("Journey Policy & Dialogue Research", "Built by ResearchAgent (L1) before scoring: matches the journey intent to its rubric weights, mandatory checks, and known traps, and profiles emotion arc, urgency, jargon, and extracted entities.", "Strictly uses cleaned dialogue and journey intent — zero passthrough metadata.")}</h3>
             <p class="card-subtitle">Profile: <strong>${esc(prof.display_name || prof.profile_id || "—")}</strong> (<code>${esc(prof.profile_id || "—")}</code>) &middot; Rubric: <code>${esc(dos.rubric_name || "—")}</code></p>
           </div>
           <span class="pill ${statusPillClass(prof.risk_tier)}">Risk Tier: ${esc(prof.risk_tier || "—")}</span>
@@ -1594,7 +1646,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Layer 2 Scorecard Decision (Human vs AI)</h3>
+            <h3 class="card-title">Layer 2 Scorecard Decision (Human vs AI) ${helpBtn("Weighted QA Scorecard Decision", "Side-by-side comparison of Human vs AI scores (1–5), rationales, and cited quotes across all 5 dimensions, plus separate qa_status, policy checks, and auto-fail governance.", "Δ = AI minus Human. 0 = exact match · ±1 = close · ≥2 = major miss.")}</h3>
             <p class="card-subtitle">${esc(sc.summary_rationale || "")}</p>
           </div>
           <span class="pill ${statusPillClass(sd.qa_status)}">${esc(sd.qa_status)}</span>
@@ -1675,7 +1727,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Layer 3 Evidence Audit, Judge &amp; Human Alignment</h3>
+            <h3 class="card-title">Layer 3 Evidence Audit, Judge &amp; Human Alignment ${helpBtn("Evidence Audit & Reason Quality", "Fact-checks every AI quote verbatim against the transcript, verifies rubric coverage and score–rationale polarity, runs the 5-criterion Judge Rubric (1–5), and compares AI rationales against human notes.", "Internal consistency checks whether agent resolution claims match customer follow-ups inside the dialogue.")}</h3>
             <p class="card-subtitle">Composite Reason Score: <strong class="mono">${fmtNum(re.composite_reason_score, 4)}</strong> &middot; Judge Backend: <code>${esc(judge.judge_backend || "—")}</code></p>
           </div>
           <span class="pill ${statusPillClass(ic.status === "CONTRADICTION" ? "BLOCK" : ic.status === "NO_CLAIM" ? "WARN" : "PASS")}">
@@ -2011,7 +2063,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Client-Side Run Diff Loader</h2>
+            <h2 class="card-title">Client-Side Run Diff Loader ${helpBtn("Compare Any Two Runs Offline", "Drop in any two exported EvalReport or PipelineResult JSON files to measure accuracy, grounding, and per-dialog improvements or regressions directly in your browser.", "100% client-side — your JSON files never leave your computer.")}</h2>
             <p class="card-subtitle">Compare any two exported <code>EvalReport</code> or <code>PipelineResult</code> JSON files live in your browser (zero server upload).</p>
           </div>
           ${isCustom ? `<button type="button" class="btn btn-secondary btn-sm" id="resetDiffBtn">Reset to Bundled Diff</button>` : `<span class="pill pill-accent">Showing Bundled Baseline vs Latest (v3.2)</span>`}
@@ -2033,24 +2085,24 @@
         <!-- Summary Strip -->
         <div class="grid-4">
           <div class="kpi-card">
-            <div class="kpi-label">Comparison Pair</div>
+            <div class="kpi-label">Comparison Pair ${helpBtn("Baseline (A) vs Candidate (B)", "Shows which scoring version is treated as the starting benchmark (A) and which run is being tested against it (B).")}</div>
             <div class="text-sm mt-2">
               <div><span class="pill">Baseline</span> <code>${esc(diff.baseline_label)}</code></div>
               <div class="mt-2"><span class="pill pill-accent">Candidate</span> <code>${esc(diff.candidate_label)}</code></div>
             </div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Metrics Improved</div>
+            <div class="kpi-label">Metrics Improved ${helpBtn("Metric Win Count", "Counts how many tracked accuracy, reliability, and reason-quality metrics moved in the better direction (lower error or higher agreement).")}</div>
             <div class="kpi-value" style="color:var(--green);">${mImproved}</div>
             <div class="kpi-sub"><span>Regressed: <strong>${mRegressed}</strong></span> · <span>Unchanged: <strong>${mUnchanged}</strong></span></div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Dialogs Improved</div>
+            <div class="kpi-label">Dialogs Improved ${helpBtn("Per-Dialog Error Wins", "Number of individual conversations whose absolute error |AI − Human| decreased in the Candidate run.")}</div>
             <div class="kpi-value" style="color:var(--green);">${diff.improved_dialogs ?? 0}</div>
             <div class="kpi-sub"><span>Lower absolute error vs human</span></div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Dialogs Regressed / Same</div>
+            <div class="kpi-label">Dialogs Regressed / Same ${helpBtn("Regressions vs Ties", "Conversations where error increased (red) or stayed identical (muted) compared to the Baseline run.")}</div>
             <div class="kpi-value" style="color:var(--red);">${diff.regressed_dialogs ?? 0} <span style="font-size:18px;color:var(--text-muted);">/ ${diff.unchanged_dialogs ?? 0}</span></div>
             <div class="kpi-sub"><span>Click any dialog row below to inspect</span></div>
           </div>
@@ -2060,7 +2112,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">${isCustom ? "Custom Run Metric Comparison" : "Baseline (pre-fix) vs Latest (v3.2) — Metrics"}</h3>
+              <h3 class="card-title">${isCustom ? "Custom Run Metric Comparison" : "Baseline (pre-fix) vs Latest (v3.2) — Metrics"} ${helpBtn("Direction-Aware Metric Diff", "Compares every accuracy, reliability, and reason-quality metric side by side. Goal badges clarify whether ↑ Higher or ↓ Lower is better.", "Green = improved · Red = regressed · Gray = unchanged.")}</h3>
               <p class="card-subtitle">Semantic colors account for whether higher or lower values are better</p>
             </div>
           </div>
@@ -2097,7 +2149,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Per-Dialog Error Delta Table (${dialogs.length} dialogs)</h3>
+              <h3 class="card-title">Per-Dialog Error Delta Table (${dialogs.length} dialogs) ${helpBtn("Conversation-Level Diff", "Shows exactly which dialogs got closer to or farther from the human QA score. Negative Error Δ means improvement.", "Click any row to open that conversation inside the Record Inspector.")}</h3>
               <p class="card-subtitle">Negative Error Δ means the candidate got closer to the human score</p>
             </div>
           </div>
