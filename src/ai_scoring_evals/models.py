@@ -2,21 +2,40 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
 
-VALID_SPEAKERS = frozenset({"customer", "human", "user", "agent", "assistant", "bot", "system"})
+_AGENT_ALIASES = frozenset(
+    {"agent", "rep", "support", "specialist", "advisor", "assistant", "bot"}
+)
+_CUSTOMER_ALIASES = frozenset(
+    {"customer", "human", "user", "caller", "client", "member"}
+)
+_SYSTEM_ALIASES = frozenset({"system", "ivr", "auto", "banner"})
+
+_DIARIZED_AGENT_RE = re.compile(
+    r"^(?:agent|rep|support|specialist|advisor|assistant|bot)(?:[\s_#-]+(?:\d+|#|[a-z]\d*))?$"
+)
+_DIARIZED_CUSTOMER_RE = re.compile(
+    r"^(?:customer|human|user|caller|client|member)(?:[\s_#-]+(?:\d+|#|[a-z]\d*))?$"
+)
+_DIARIZED_SYSTEM_RE = re.compile(
+    r"^(?:system|ivr|auto|banner)(?:[\s_#-]+(?:\d+|#|[a-z]\d*))?$"
+)
+
+VALID_SPEAKERS = frozenset(_AGENT_ALIASES | _CUSTOMER_ALIASES | _SYSTEM_ALIASES)
 
 
 def normalize_speaker(speaker: str) -> str:
-    """Normalize common speaker role aliases to 'customer', 'agent', or 'system'."""
-    s = speaker.strip().lower()
-    if s in {"customer", "human", "user"}:
+    """Normalize speaker role and diarization aliases to 'customer', 'agent', or 'system'."""
+    s = re.sub(r"\s+", " ", speaker.strip().lower()).rstrip(":").strip()
+    if s in _CUSTOMER_ALIASES or _DIARIZED_CUSTOMER_RE.fullmatch(s):
         return "customer"
-    if s in {"agent", "assistant", "bot", "support"}:
+    if s in _AGENT_ALIASES or _DIARIZED_AGENT_RE.fullmatch(s):
         return "agent"
-    if s == "system":
+    if s in _SYSTEM_ALIASES or _DIARIZED_SYSTEM_RE.fullmatch(s):
         return "system"
     return s
 
@@ -100,6 +119,59 @@ class Dialog:
             turns=turns,
             category=str(data.get("category", "general")),
             metadata=dict(data.get("metadata") or {}),
+        )
+
+    def to_enterprise_dict(self) -> dict[str, Any]:
+        """Serialize using the minimal enterprise journey schema."""
+        payload: dict[str, Any] = {
+            "journey_id": str(self.metadata.get("journey_id", self.dialog_id)),
+            "journey_name": str(self.metadata.get("journey_name", self.category)),
+        }
+        if self.metadata.get("journey_l3") is not None:
+            payload["journey_l3"] = str(self.metadata["journey_l3"])
+        if self.metadata.get("journey_l4") is not None:
+            payload["journey_l4"] = str(self.metadata["journey_l4"])
+        payload["dialogue"] = [
+            {"speaker": t.normalized_speaker(), "text": t.text}
+            for t in self.turns
+        ]
+        return payload
+
+    @classmethod
+    def from_enterprise_dict(cls, data: dict[str, Any]) -> Dialog:
+        """Construct a Dialog from the enterprise journey schema.
+
+        Only core journey fields (journey_id, journey_name, optional journey_l3,
+        optional journey_l4) are copied into ``metadata``. Non-core fields such as
+        ``resolved`` or ``tags`` are strictly excluded.
+        """
+        journey_id = str(data["journey_id"])
+        journey_name = str(data.get("journey_name") or "")
+        dialogue = data.get("dialogue")
+        if not isinstance(dialogue, list) or not dialogue:
+            raise ValueError(f"Dialog '{journey_id}' must contain a non-empty 'dialogue' list.")
+        turns = tuple(
+            Turn(
+                turn_id=idx + 1,
+                speaker=normalize_speaker(str(entry["speaker"])),
+                text=str(entry["text"]),
+                timestamp=entry.get("timestamp"),
+            )
+            for idx, entry in enumerate(dialogue)
+        )
+        metadata: dict[str, Any] = {
+            "journey_id": journey_id,
+            "journey_name": journey_name,
+        }
+        if data.get("journey_l3") is not None:
+            metadata["journey_l3"] = str(data["journey_l3"])
+        if data.get("journey_l4") is not None:
+            metadata["journey_l4"] = str(data["journey_l4"])
+        return cls(
+            dialog_id=journey_id,
+            turns=turns,
+            category=journey_name or "general",
+            metadata=metadata,
         )
 
 
@@ -295,13 +367,37 @@ class GoldenExample:
     dialog: Dialog
     label: GoldenLabel
     tags: tuple[str, ...] = ()
+    passthrough_metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], rubric: Rubric | None = None) -> GoldenExample:
-        dialog = Dialog.from_dict(data)
+        if "dialogue" in data and "turns" not in data:
+            dialog = Dialog.from_enterprise_dict(data)
+            core_keys = {
+                "journey_id",
+                "journey_name",
+                "journey_l3",
+                "journey_l4",
+                "dialogue",
+                "human_label",
+                "tags",
+            }
+            passthrough = {k: v for k, v in data.items() if k not in core_keys}
+        else:
+            dialog = Dialog.from_dict(data)
+            core_keys = {
+                "dialog_id",
+                "category",
+                "metadata",
+                "turns",
+                "human_label",
+                "tags",
+            }
+            passthrough = {k: v for k, v in data.items() if k not in core_keys}
         label = GoldenLabel.from_dict(data["human_label"], rubric=rubric)
         return cls(
             dialog=dialog,
             label=label,
             tags=tuple(str(t) for t in (data.get("tags") or ())),
+            passthrough_metadata=passthrough,
         )

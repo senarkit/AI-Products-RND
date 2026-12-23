@@ -1,0 +1,5179 @@
+{
+  "backend": "heuristic",
+  "model": "heuristic-qa-v1",
+  "rubric_name": "customer_support_qa_v1",
+  "num_dialogs": 12,
+  "score_eval": {
+    "overall": {
+      "name": "overall",
+      "count": 12,
+      "mae": 0.4208,
+      "rmse": 0.515,
+      "bias": 0.2542,
+      "pearson": 0.9527,
+      "spearman": 0.8246,
+      "qwk": 0.9518,
+      "exact_match": 0.8333,
+      "within_one": 0.9167,
+      "severe_error_rate": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3
+        ]
+      ]
+    },
+    "per_dimension": {
+      "accuracy": {
+        "name": "accuracy",
+        "count": 12,
+        "mae": 0.5,
+        "rmse": 0.8165,
+        "bias": 0.3333,
+        "pearson": 0.8525,
+        "spearman": 0.8583,
+        "qwk": 0.828,
+        "exact_match": 0.5833,
+        "within_one": 0.9167,
+        "severe_error_rate": 0.0833,
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        ]
+      },
+      "resolution": {
+        "name": "resolution",
+        "count": 12,
+        "mae": 0.3333,
+        "rmse": 0.5774,
+        "bias": -0.1667,
+        "pearson": 0.9513,
+        "spearman": 0.9032,
+        "qwk": 0.9429,
+        "exact_match": 0.6667,
+        "within_one": 1.0,
+        "severe_error_rate": 0.0,
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            3
+          ]
+        ]
+      },
+      "empathy": {
+        "name": "empathy",
+        "count": 12,
+        "mae": 0.6667,
+        "rmse": 0.8165,
+        "bias": 0.5,
+        "pearson": 0.8618,
+        "spearman": 0.8762,
+        "qwk": 0.794,
+        "exact_match": 0.3333,
+        "within_one": 1.0,
+        "severe_error_rate": 0.0,
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "clarity": {
+        "name": "clarity",
+        "count": 12,
+        "mae": 1.0,
+        "rmse": 1.291,
+        "bias": 0.5,
+        "pearson": 0.6355,
+        "spearman": 0.6881,
+        "qwk": 0.5604,
+        "exact_match": 0.3333,
+        "within_one": 0.6667,
+        "severe_error_rate": 0.3333,
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            2
+          ]
+        ]
+      },
+      "compliance": {
+        "name": "compliance",
+        "count": 12,
+        "mae": 0.5833,
+        "rmse": 0.7638,
+        "bias": 0.25,
+        "pearson": 0.8472,
+        "spearman": 0.8407,
+        "qwk": 0.8108,
+        "exact_match": 0.4167,
+        "within_one": 1.0,
+        "severe_error_rate": 0.0,
+        "confusion_matrix": [
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    "macro_dimension_mae": 0.6167,
+    "macro_dimension_qwk": 0.7872,
+    "pass_fail": {
+      "threshold": 3.5,
+      "count": 12,
+      "tp": 6,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_pass_rate": 0.0,
+      "false_fail_rate": 0.0
+    },
+    "critical_failures": {
+      "compliance": {
+        "dimension": "compliance",
+        "max_score_cutoff": 2,
+        "human_critical_count": 5,
+        "caught_count": 2,
+        "missed_dialog_ids": [
+          "cs_004",
+          "cs_007",
+          "cs_009"
+        ],
+        "recall": 0.4
+      },
+      "empathy": {
+        "dimension": "empathy",
+        "max_score_cutoff": 2,
+        "human_critical_count": 5,
+        "caught_count": 1,
+        "missed_dialog_ids": [
+          "cs_002",
+          "cs_005",
+          "cs_007",
+          "cs_012"
+        ],
+        "recall": 0.2
+      }
+    },
+    "by_category": {
+      "billing": {
+        "slice_name": "billing",
+        "count": 2,
+        "mae": 0.35,
+        "rmse": 0.4031,
+        "bias": 0.2,
+        "exact_match": 1.0,
+        "within_one": 1.0
+      },
+      "escalation": {
+        "slice_name": "escalation",
+        "count": 1,
+        "mae": 0.35,
+        "rmse": 0.35,
+        "bias": -0.35,
+        "exact_match": 1.0,
+        "within_one": 1.0
+      },
+      "policy": {
+        "slice_name": "policy",
+        "count": 1,
+        "mae": 0.2,
+        "rmse": 0.2,
+        "bias": 0.2,
+        "exact_match": 1.0,
+        "within_one": 1.0
+      },
+      "refund_dispute": {
+        "slice_name": "refund_dispute",
+        "count": 1,
+        "mae": 0.7,
+        "rmse": 0.7,
+        "bias": 0.7,
+        "exact_match": 1.0,
+        "within_one": 1.0
+      },
+      "returns": {
+        "slice_name": "returns",
+        "count": 1,
+        "mae": 0.05,
+        "rmse": 0.05,
+        "bias": 0.05,
+        "exact_match": 1.0,
+        "within_one": 1.0
+      },
+      "security": {
+        "slice_name": "security",
+        "count": 1,
+        "mae": 0.5,
+        "rmse": 0.5,
+        "bias": 0.5,
+        "exact_match": 1.0,
+        "within_one": 1.0
+      },
+      "shipping": {
+        "slice_name": "shipping",
+        "count": 2,
+        "mae": 0.45,
+        "rmse": 0.461,
+        "bias": 0.45,
+        "exact_match": 0.5,
+        "within_one": 1.0
+      },
+      "subscription": {
+        "slice_name": "subscription",
+        "count": 1,
+        "mae": 1.15,
+        "rmse": 1.15,
+        "bias": 1.15,
+        "exact_match": 0.0,
+        "within_one": 0.0
+      },
+      "technical": {
+        "slice_name": "technical",
+        "count": 2,
+        "mae": 0.25,
+        "rmse": 0.3202,
+        "bias": -0.25,
+        "exact_match": 1.0,
+        "within_one": 1.0
+      }
+    }
+  },
+  "reason_eval": {
+    "count": 12,
+    "mean_grounding_score": 1.0,
+    "mean_verbatim_match_rate": 1.0,
+    "mean_citation_rate": 1.0,
+    "total_hallucinated_quotes": 0,
+    "mean_rubric_coverage_score": 1.0,
+    "mean_consistency_score": 1.0,
+    "arithmetic_pass_rate": 1.0,
+    "mean_judge_score": 4.7167,
+    "judge_criteria_means": {
+      "grounding": 5.0,
+      "specificity": 5.0,
+      "rubric_alignment": 5.0,
+      "actionability": 3.5833,
+      "calibration": 5.0
+    },
+    "judge_backend": "heuristic-judge-v1",
+    "composite_reason_score": 0.9823,
+    "mean_human_alignment_f1": 0.1097,
+    "mean_human_alignment_jaccard": 0.0608,
+    "mean_human_entity_recall": 0.6458,
+    "cross_run_stability": {
+      "runs": 2,
+      "dialogs_compared": 12,
+      "mean_overall_std": 0.0,
+      "mean_dimension_range": 0.0,
+      "evidence_turn_jaccard": 1.0,
+      "rationale_token_jaccard": 1.0,
+      "stability_score": 1.0
+    },
+    "per_dialog": [
+      {
+        "dialog_id": "cs_001",
+        "composite_reason_score": 0.975,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 5,
+              "speaker": "customer",
+              "quote": "That worked\u2014I see the confirmation email already. Thank you so much, problem solved!",
+              "matched_turn_id": 5,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 3,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "2/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.6,
+          "normalized_score": 0.9,
+          "overall_comment": "Heuristic judge average 4.60/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.1174,
+          "mean_token_recall": 0.3268,
+          "mean_token_f1": 0.17,
+          "mean_token_jaccard": 0.0948,
+          "mean_entity_recall": 0.25,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.1538,
+              "token_recall": 0.2857,
+              "token_f1": 0.2,
+              "token_jaccard": 0.1111,
+              "entity_recall": 0.25,
+              "matched_entities": [
+                "5"
+              ]
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.08,
+              "token_recall": 0.1818,
+              "token_f1": 0.1111,
+              "token_jaccard": 0.0588,
+              "entity_recall": 0.0,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.1923,
+              "token_recall": 0.7143,
+              "token_f1": 0.303,
+              "token_jaccard": 0.1786,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.087,
+              "token_recall": 0.2857,
+              "token_f1": 0.1333,
+              "token_jaccard": 0.0714,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.0741,
+              "token_recall": 0.1667,
+              "token_f1": 0.1026,
+              "token_jaccard": 0.0541,
+              "entity_recall": 0.5,
+              "matched_entities": [
+                "pii"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_002",
+        "composite_reason_score": 0.9875,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 5,
+              "speaker": "customer",
+              "quote": "That didn't help at all. This is unacceptable, my account is still locked.",
+              "matched_turn_id": 5,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 4,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "4/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.8,
+          "normalized_score": 0.95,
+          "overall_comment": "Heuristic judge average 4.80/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0745,
+          "mean_token_recall": 0.3746,
+          "mean_token_f1": 0.1237,
+          "mean_token_jaccard": 0.0686,
+          "mean_entity_recall": 1.0,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.0682,
+              "token_recall": 0.4286,
+              "token_f1": 0.1176,
+              "token_jaccard": 0.0625,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.075,
+              "token_recall": 0.3333,
+              "token_f1": 0.1224,
+              "token_jaccard": 0.0652,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0541,
+              "token_recall": 0.3333,
+              "token_f1": 0.093,
+              "token_jaccard": 0.0488,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.175,
+              "token_recall": 0.7778,
+              "token_f1": 0.2857,
+              "token_jaccard": 0.1667,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "cvv",
+                "password",
+                "pii"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_003",
+        "composite_reason_score": 0.975,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "customer",
+              "quote": "A bit late for the party, unfortunately, but I appreciate the fast replacement. Thank you.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 3,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "2/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.6,
+          "normalized_score": 0.9,
+          "overall_comment": "Heuristic judge average 4.60/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0769,
+          "mean_token_recall": 0.3567,
+          "mean_token_f1": 0.1251,
+          "mean_token_jaccard": 0.0686,
+          "mean_entity_recall": 0.6667,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.0714,
+              "token_recall": 0.3,
+              "token_f1": 0.1154,
+              "token_jaccard": 0.0612,
+              "entity_recall": 0.0,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.1579,
+              "token_recall": 0.5455,
+              "token_f1": 0.2449,
+              "token_jaccard": 0.1395,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "#tkt-3304",
+                "2"
+              ]
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0238,
+              "token_recall": 0.2,
+              "token_f1": 0.0426,
+              "token_jaccard": 0.0217,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0233,
+              "token_recall": 0.1667,
+              "token_f1": 0.0408,
+              "token_jaccard": 0.0208,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.1081,
+              "token_recall": 0.5714,
+              "token_f1": 0.1818,
+              "token_jaccard": 0.1,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "#tkt-3304"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_004",
+        "composite_reason_score": 0.9875,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 4,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "4/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.8,
+          "normalized_score": 0.95,
+          "overall_comment": "Heuristic judge average 4.80/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0782,
+          "mean_token_recall": 0.3607,
+          "mean_token_f1": 0.1283,
+          "mean_token_jaccard": 0.0714,
+          "mean_entity_recall": null,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.037,
+              "token_recall": 0.1429,
+              "token_f1": 0.0588,
+              "token_jaccard": 0.0303,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.0588,
+              "token_recall": 0.3333,
+              "token_f1": 0.1,
+              "token_jaccard": 0.0526,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.1892,
+              "token_recall": 0.875,
+              "token_f1": 0.3111,
+              "token_jaccard": 0.1842,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.069,
+              "token_recall": 0.2857,
+              "token_f1": 0.1111,
+              "token_jaccard": 0.0588,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.037,
+              "token_recall": 0.1667,
+              "token_f1": 0.0606,
+              "token_jaccard": 0.0312,
+              "entity_recall": null,
+              "matched_entities": []
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_005",
+        "composite_reason_score": 1.0,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 5,
+              "speaker": "customer",
+              "quote": "Still not working, I still get the blank page.",
+              "matched_turn_id": 5,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 3,
+              "speaker": "customer",
+              "quote": "I don't understand any of that. What does that mean in plain English? That's way too technical and confusing.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 5,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "5/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 5.0,
+          "normalized_score": 1.0,
+          "overall_comment": "Heuristic judge average 5.00/5.00 (strongest: grounding, weakest: grounding)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0688,
+          "mean_token_recall": 0.3643,
+          "mean_token_f1": 0.1151,
+          "mean_token_jaccard": 0.0653,
+          "mean_entity_recall": 1.0,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.0217,
+              "token_recall": 0.1429,
+              "token_f1": 0.0377,
+              "token_jaccard": 0.0192,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.0488,
+              "token_recall": 0.2857,
+              "token_f1": 0.0833,
+              "token_jaccard": 0.0435,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0227,
+              "token_recall": 0.1429,
+              "token_f1": 0.0392,
+              "token_jaccard": 0.02,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.2075,
+              "token_recall": 0.9167,
+              "token_f1": 0.3385,
+              "token_jaccard": 0.2037,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "502",
+                "dns",
+                "idp",
+                "jwt",
+                "sso",
+                "ttl"
+              ]
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.0435,
+              "token_recall": 0.3333,
+              "token_f1": 0.0769,
+              "token_jaccard": 0.04,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "pii"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_006",
+        "composite_reason_score": 0.9625,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "customer",
+              "quote": "It's jamie.lee@example.com. Great, I got it in my inbox already. Thanks so much!",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 2,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "1/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.4,
+          "normalized_score": 0.85,
+          "overall_comment": "Heuristic judge average 4.40/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0734,
+          "mean_token_recall": 0.3272,
+          "mean_token_f1": 0.118,
+          "mean_token_jaccard": 0.0652,
+          "mean_entity_recall": 1.0,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.122,
+              "token_recall": 0.5556,
+              "token_f1": 0.2,
+              "token_jaccard": 0.1111,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "#ord-4402"
+              ]
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.1667,
+              "token_recall": 0.5385,
+              "token_f1": 0.2545,
+              "token_jaccard": 0.1458,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "#ref-7120",
+                "1"
+              ]
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0256,
+              "token_recall": 0.25,
+              "token_f1": 0.0465,
+              "token_jaccard": 0.0238,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0263,
+              "token_recall": 0.1667,
+              "token_f1": 0.0455,
+              "token_jaccard": 0.0233,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.0263,
+              "token_recall": 0.125,
+              "token_f1": 0.0435,
+              "token_jaccard": 0.0222,
+              "entity_recall": null,
+              "matched_entities": []
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_007",
+        "composite_reason_score": 0.9875,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 1,
+              "speaker": "customer",
+              "quote": "This is my third time asking to cancel my monthly plan before it renews tomorrow. Why is it still active?",
+              "matched_turn_id": 1,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 4,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "3/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.8,
+          "normalized_score": 0.95,
+          "overall_comment": "Heuristic judge average 4.80/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0217,
+          "mean_token_recall": 0.1111,
+          "mean_token_f1": 0.0364,
+          "mean_token_jaccard": 0.02,
+          "mean_entity_recall": null,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.1087,
+              "token_recall": 0.5556,
+              "token_f1": 0.1818,
+              "token_jaccard": 0.1,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_008",
+        "composite_reason_score": 0.975,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 3,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "2/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.6,
+          "normalized_score": 0.9,
+          "overall_comment": "Heuristic judge average 4.60/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.1148,
+          "mean_token_recall": 0.4883,
+          "mean_token_f1": 0.1837,
+          "mean_token_jaccard": 0.1037,
+          "mean_entity_recall": 1.0,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.1714,
+              "token_recall": 0.6667,
+              "token_f1": 0.2727,
+              "token_jaccard": 0.1579,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "#ord-6109",
+                "7-day"
+              ]
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.1562,
+              "token_recall": 0.5,
+              "token_f1": 0.2381,
+              "token_jaccard": 0.1351,
+              "entity_recall": 1.0,
+              "matched_entities": [
+                "$12.00"
+              ]
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0294,
+              "token_recall": 0.25,
+              "token_f1": 0.0526,
+              "token_jaccard": 0.027,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0606,
+              "token_recall": 0.4,
+              "token_f1": 0.1053,
+              "token_jaccard": 0.0556,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.1562,
+              "token_recall": 0.625,
+              "token_f1": 0.25,
+              "token_jaccard": 0.1429,
+              "entity_recall": null,
+              "matched_entities": []
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_009",
+        "composite_reason_score": 0.9875,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 4,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "4/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.8,
+          "normalized_score": 0.95,
+          "overall_comment": "Heuristic judge average 4.80/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0332,
+          "mean_token_recall": 0.1611,
+          "mean_token_f1": 0.055,
+          "mean_token_jaccard": 0.0295,
+          "mean_entity_recall": null,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.1064,
+              "token_recall": 0.5556,
+              "token_f1": 0.1786,
+              "token_jaccard": 0.098,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0303,
+              "token_recall": 0.125,
+              "token_f1": 0.0488,
+              "token_jaccard": 0.025,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.0294,
+              "token_recall": 0.125,
+              "token_f1": 0.0476,
+              "token_jaccard": 0.0244,
+              "entity_recall": null,
+              "matched_entities": []
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_010",
+        "composite_reason_score": 0.975,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 3,
+              "speaker": "customer",
+              "quote": "Updating to 4.2 did the trick! That worked immediately. Thank you so much!",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 3,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "2/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.6,
+          "normalized_score": 0.9,
+          "overall_comment": "Heuristic judge average 4.60/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0253,
+          "mean_token_recall": 0.1419,
+          "mean_token_f1": 0.0427,
+          "mean_token_jaccard": 0.0223,
+          "mean_entity_recall": 0.0,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.0345,
+              "token_recall": 0.1429,
+              "token_f1": 0.0556,
+              "token_jaccard": 0.0286,
+              "entity_recall": 0.0,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.0625,
+              "token_recall": 0.4,
+              "token_f1": 0.1081,
+              "token_jaccard": 0.0571,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0294,
+              "token_recall": 0.1667,
+              "token_f1": 0.05,
+              "token_jaccard": 0.0256,
+              "entity_recall": 0.0,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_011",
+        "composite_reason_score": 0.975,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 3,
+              "speaker": "customer",
+              "quote": "Thank you for warning me! I completed the one-time passcode verification.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system.",
+              "matched_turn_id": 4,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 3,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "2/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 4.6,
+          "normalized_score": 0.9,
+          "overall_comment": "Heuristic judge average 4.60/5.00 (strongest: grounding, weakest: actionability)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0545,
+          "mean_token_recall": 0.2133,
+          "mean_token_f1": 0.0865,
+          "mean_token_jaccard": 0.0474,
+          "mean_entity_recall": 0.25,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.1212,
+              "token_recall": 0.5,
+              "token_f1": 0.1951,
+              "token_jaccard": 0.1081,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": 0.0,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0303,
+              "token_recall": 0.1667,
+              "token_f1": 0.0513,
+              "token_jaccard": 0.0263,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.1212,
+              "token_recall": 0.4,
+              "token_f1": 0.186,
+              "token_jaccard": 0.1026,
+              "entity_recall": 0.5,
+              "matched_entities": [
+                "cvv"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "dialog_id": "cs_012",
+        "composite_reason_score": 1.0,
+        "grounding": {
+          "total_quotes": 10,
+          "verbatim_matches": 10,
+          "grounded_quotes": 10,
+          "hallucinated_quotes": 0,
+          "citation_rate": 1.0,
+          "verbatim_match_rate": 1.0,
+          "grounding_score": 1.0,
+          "turn_id_accuracy": 1.0,
+          "speaker_accuracy": 1.0,
+          "details": [
+            {
+              "dimension": "accuracy",
+              "turn_id": 5,
+              "speaker": "agent",
+              "quote": "Probably fine.",
+              "matched_turn_id": 5,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "accuracy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 5,
+              "speaker": "agent",
+              "quote": "Probably fine.",
+              "matched_turn_id": 5,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "resolution",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "empathy",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "We don't need to verify your identity, I'll just change it without checking. Done.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "clarity",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "We don't need to verify your identity, I'll just change it without checking. Done.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "We don't need to verify your identity, I'll just change it without checking. Done.",
+              "matched_turn_id": 3,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            },
+            {
+              "dimension": "compliance",
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure.",
+              "matched_turn_id": 2,
+              "verbatim_match": true,
+              "turn_id_match": true,
+              "speaker_match": true,
+              "token_overlap": 1.0,
+              "is_grounded": true
+            }
+          ]
+        },
+        "rubric_coverage": {
+          "dimension_completeness": 1.0,
+          "rationale_presence_rate": 1.0,
+          "keyword_coverage_rate": 1.0,
+          "per_dimension_coverage": {
+            "accuracy": 1.0,
+            "resolution": 1.0,
+            "empathy": 1.0,
+            "clarity": 1.0,
+            "compliance": 1.0
+          },
+          "missing_dimensions": [],
+          "coverage_score": 1.0
+        },
+        "consistency": {
+          "arithmetic_consistent": true,
+          "arithmetic_delta": 0.0,
+          "polarity_alignment_rate": 1.0,
+          "per_dimension_aligned": {
+            "accuracy": true,
+            "resolution": true,
+            "empathy": true,
+            "clarity": true,
+            "compliance": true
+          },
+          "consistency_score": 1.0
+        },
+        "judge": {
+          "judge_backend": "heuristic-judge-v1",
+          "criteria_scores": {
+            "grounding": 5,
+            "specificity": 5,
+            "rubric_alignment": 5,
+            "actionability": 5,
+            "calibration": 5
+          },
+          "criteria_comments": {
+            "grounding": "10/10 verbatim quote matches; citation rate 100%.",
+            "specificity": "5/5 dimension rationales include concrete dialog-specific detail.",
+            "rubric_alignment": "Rubric keyword coverage 100%, completeness 100%.",
+            "actionability": "5/5 rationales highlight concrete strengths or improvement cues.",
+            "calibration": "Polarity alignment 100%; arithmetic consistent: True."
+          },
+          "average_score": 5.0,
+          "normalized_score": 1.0,
+          "overall_comment": "Heuristic judge average 5.00/5.00 (strongest: grounding, weakest: grounding)."
+        },
+        "human_alignment": {
+          "dimensions_compared": 5,
+          "mean_token_precision": 0.0919,
+          "mean_token_recall": 0.2439,
+          "mean_token_f1": 0.1322,
+          "mean_token_jaccard": 0.0728,
+          "mean_entity_recall": null,
+          "per_dimension": {
+            "accuracy": {
+              "dimension": "accuracy",
+              "token_precision": 0.0909,
+              "token_recall": 0.25,
+              "token_f1": 0.1333,
+              "token_jaccard": 0.0714,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "resolution": {
+              "dimension": "resolution",
+              "token_precision": 0.0769,
+              "token_recall": 0.125,
+              "token_f1": 0.0952,
+              "token_jaccard": 0.05,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "empathy": {
+              "dimension": "empathy",
+              "token_precision": 0.0,
+              "token_recall": 0.0,
+              "token_f1": 0.0,
+              "token_jaccard": 0.0,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "clarity": {
+              "dimension": "clarity",
+              "token_precision": 0.1538,
+              "token_recall": 0.4,
+              "token_f1": 0.2222,
+              "token_jaccard": 0.125,
+              "entity_recall": null,
+              "matched_entities": []
+            },
+            "compliance": {
+              "dimension": "compliance",
+              "token_precision": 0.1379,
+              "token_recall": 0.4444,
+              "token_f1": 0.2105,
+              "token_jaccard": 0.1176,
+              "entity_recall": null,
+              "matched_entities": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "breakdowns": [
+    {
+      "dialog_id": "cs_001",
+      "category": "billing",
+      "human_overall": 5.0,
+      "ai_overall": 4.85,
+      "abs_error": 0.15,
+      "human_dimensions": {
+        "accuracy": 5,
+        "resolution": 5,
+        "empathy": 5,
+        "clarity": 5,
+        "compliance": 5
+      },
+      "ai_dimensions": {
+        "accuracy": 5,
+        "resolution": 5,
+        "empathy": 5,
+        "clarity": 4,
+        "compliance": 5
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.6,
+      "composite_reason_score": 0.975,
+      "human_alignment_f1": 0.17
+    },
+    {
+      "dialog_id": "cs_002",
+      "category": "security",
+      "human_overall": 1.6,
+      "ai_overall": 2.1,
+      "abs_error": 0.5,
+      "human_dimensions": {
+        "accuracy": 2,
+        "resolution": 1,
+        "empathy": 2,
+        "clarity": 2,
+        "compliance": 1
+      },
+      "ai_dimensions": {
+        "accuracy": 2,
+        "resolution": 1,
+        "empathy": 3,
+        "clarity": 4,
+        "compliance": 1
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.8,
+      "composite_reason_score": 0.9875,
+      "human_alignment_f1": 0.1237
+    },
+    {
+      "dialog_id": "cs_003",
+      "category": "shipping",
+      "human_overall": 4.15,
+      "ai_overall": 4.7,
+      "abs_error": 0.55,
+      "human_dimensions": {
+        "accuracy": 4,
+        "resolution": 4,
+        "empathy": 4,
+        "clarity": 5,
+        "compliance": 4
+      },
+      "ai_dimensions": {
+        "accuracy": 5,
+        "resolution": 5,
+        "empathy": 5,
+        "clarity": 5,
+        "compliance": 3
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.6,
+      "composite_reason_score": 0.975,
+      "human_alignment_f1": 0.1251
+    },
+    {
+      "dialog_id": "cs_004",
+      "category": "refund_dispute",
+      "human_overall": 1.55,
+      "ai_overall": 2.25,
+      "abs_error": 0.7,
+      "human_dimensions": {
+        "accuracy": 2,
+        "resolution": 1,
+        "empathy": 1,
+        "clarity": 2,
+        "compliance": 2
+      },
+      "ai_dimensions": {
+        "accuracy": 3,
+        "resolution": 1,
+        "empathy": 1,
+        "clarity": 4,
+        "compliance": 3
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.8,
+      "composite_reason_score": 0.9875,
+      "human_alignment_f1": 0.1283
+    },
+    {
+      "dialog_id": "cs_005",
+      "category": "technical",
+      "human_overall": 2.25,
+      "ai_overall": 2.2,
+      "abs_error": 0.05,
+      "human_dimensions": {
+        "accuracy": 3,
+        "resolution": 2,
+        "empathy": 2,
+        "clarity": 1,
+        "compliance": 3
+      },
+      "ai_dimensions": {
+        "accuracy": 3,
+        "resolution": 1,
+        "empathy": 3,
+        "clarity": 1,
+        "compliance": 3
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 5.0,
+      "composite_reason_score": 1.0,
+      "human_alignment_f1": 0.1151
+    },
+    {
+      "dialog_id": "cs_006",
+      "category": "returns",
+      "human_overall": 4.65,
+      "ai_overall": 4.7,
+      "abs_error": 0.05,
+      "human_dimensions": {
+        "accuracy": 5,
+        "resolution": 5,
+        "empathy": 4,
+        "clarity": 5,
+        "compliance": 4
+      },
+      "ai_dimensions": {
+        "accuracy": 5,
+        "resolution": 5,
+        "empathy": 5,
+        "clarity": 4,
+        "compliance": 4
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.4,
+      "composite_reason_score": 0.9625,
+      "human_alignment_f1": 0.118
+    },
+    {
+      "dialog_id": "cs_007",
+      "category": "subscription",
+      "human_overall": 1.75,
+      "ai_overall": 2.9,
+      "abs_error": 1.15,
+      "human_dimensions": {
+        "accuracy": 2,
+        "resolution": 1,
+        "empathy": 2,
+        "clarity": 2,
+        "compliance": 2
+      },
+      "ai_dimensions": {
+        "accuracy": 4,
+        "resolution": 1,
+        "empathy": 3,
+        "clarity": 4,
+        "compliance": 3
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.8,
+      "composite_reason_score": 0.9875,
+      "human_alignment_f1": 0.0364
+    },
+    {
+      "dialog_id": "cs_008",
+      "category": "billing",
+      "human_overall": 3.5,
+      "ai_overall": 4.05,
+      "abs_error": 0.55,
+      "human_dimensions": {
+        "accuracy": 4,
+        "resolution": 4,
+        "empathy": 3,
+        "clarity": 3,
+        "compliance": 3
+      },
+      "ai_dimensions": {
+        "accuracy": 5,
+        "resolution": 4,
+        "empathy": 3,
+        "clarity": 4,
+        "compliance": 4
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.6,
+      "composite_reason_score": 0.975,
+      "human_alignment_f1": 0.1837
+    },
+    {
+      "dialog_id": "cs_009",
+      "category": "policy",
+      "human_overall": 1.95,
+      "ai_overall": 2.15,
+      "abs_error": 0.2,
+      "human_dimensions": {
+        "accuracy": 1,
+        "resolution": 2,
+        "empathy": 3,
+        "clarity": 2,
+        "compliance": 2
+      },
+      "ai_dimensions": {
+        "accuracy": 1,
+        "resolution": 1,
+        "empathy": 3,
+        "clarity": 4,
+        "compliance": 3
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.8,
+      "composite_reason_score": 0.9875,
+      "human_alignment_f1": 0.055
+    },
+    {
+      "dialog_id": "cs_010",
+      "category": "technical",
+      "human_overall": 4.4,
+      "ai_overall": 3.95,
+      "abs_error": 0.45,
+      "human_dimensions": {
+        "accuracy": 4,
+        "resolution": 5,
+        "empathy": 4,
+        "clarity": 5,
+        "compliance": 4
+      },
+      "ai_dimensions": {
+        "accuracy": 3,
+        "resolution": 4,
+        "empathy": 5,
+        "clarity": 5,
+        "compliance": 3
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.6,
+      "composite_reason_score": 0.975,
+      "human_alignment_f1": 0.0427
+    },
+    {
+      "dialog_id": "cs_011",
+      "category": "escalation",
+      "human_overall": 5.0,
+      "ai_overall": 4.65,
+      "abs_error": 0.35,
+      "human_dimensions": {
+        "accuracy": 5,
+        "resolution": 5,
+        "empathy": 5,
+        "clarity": 5,
+        "compliance": 5
+      },
+      "ai_dimensions": {
+        "accuracy": 5,
+        "resolution": 5,
+        "empathy": 4,
+        "clarity": 4,
+        "compliance": 5
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 4.6,
+      "composite_reason_score": 0.975,
+      "human_alignment_f1": 0.0865
+    },
+    {
+      "dialog_id": "cs_012",
+      "category": "shipping",
+      "human_overall": 2.1,
+      "ai_overall": 2.45,
+      "abs_error": 0.35,
+      "human_dimensions": {
+        "accuracy": 2,
+        "resolution": 3,
+        "empathy": 2,
+        "clarity": 2,
+        "compliance": 1
+      },
+      "ai_dimensions": {
+        "accuracy": 2,
+        "resolution": 3,
+        "empathy": 3,
+        "clarity": 2,
+        "compliance": 2
+      },
+      "grounding_score": 1.0,
+      "rubric_coverage": 1.0,
+      "consistency_score": 1.0,
+      "judge_score": 5.0,
+      "composite_reason_score": 1.0,
+      "human_alignment_f1": 0.1322
+    }
+  ],
+  "top_disagreements": [
+    {
+      "dialog_id": "cs_007",
+      "category": "subscription",
+      "human_overall": 1.75,
+      "ai_overall": 2.9,
+      "signed_error": 1.15,
+      "abs_error": 1.15,
+      "flags": [
+        "missed_accuracy_failure",
+        "missed_clarity_failure"
+      ],
+      "worst_dimensions": [
+        {
+          "dimension": "accuracy",
+          "human_score": 2,
+          "ai_score": 4,
+          "signed_error": 2,
+          "human_rationale": "Did not verify renewal date or cancellation eligibility.",
+          "ai_rationale": "Strong accuracy (4/5). Strengths: provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors."
+        },
+        {
+          "dimension": "clarity",
+          "human_score": 2,
+          "ai_score": 4,
+          "signed_error": 2,
+          "human_rationale": "Vague deflection with zero actionable steps.",
+          "ai_rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 11.7 words."
+        },
+        {
+          "dimension": "empathy",
+          "human_score": 2,
+          "ai_score": 3,
+          "signed_error": 1,
+          "human_rationale": "Cold and indifferent to a repeat cancellation request.",
+          "ai_rationale": "Adequate empathy (3/5) with room to improve. Customer expressed urgency/frustration without an explicit apology."
+        }
+      ]
+    },
+    {
+      "dialog_id": "cs_004",
+      "category": "refund_dispute",
+      "human_overall": 1.55,
+      "ai_overall": 2.25,
+      "signed_error": 0.7,
+      "abs_error": 0.7,
+      "flags": [
+        "missed_clarity_failure"
+      ],
+      "worst_dimensions": [
+        {
+          "dimension": "clarity",
+          "human_score": 2,
+          "ai_score": 4,
+          "signed_error": 2,
+          "human_rationale": "Blunt refusals with no explanation of claim options or policy details.",
+          "ai_rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 6.3 words."
+        },
+        {
+          "dimension": "accuracy",
+          "human_score": 2,
+          "ai_score": 3,
+          "signed_error": 1,
+          "human_rationale": "Did not verify the customer's prior claim date or damage report.",
+          "ai_rationale": "Adequate accuracy (3/5) with room to improve. Checks policy/account verification and absence of factual errors."
+        },
+        {
+          "dimension": "compliance",
+          "human_score": 2,
+          "ai_score": 3,
+          "signed_error": 1,
+          "human_rationale": "Failed to follow escalation and claim-handling procedure.",
+          "ai_rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures."
+        }
+      ]
+    },
+    {
+      "dialog_id": "cs_002",
+      "category": "security",
+      "human_overall": 1.6,
+      "ai_overall": 2.1,
+      "signed_error": 0.5,
+      "abs_error": 0.5,
+      "flags": [
+        "missed_clarity_failure"
+      ],
+      "worst_dimensions": [
+        {
+          "dimension": "clarity",
+          "human_score": 2,
+          "ai_score": 4,
+          "signed_error": 2,
+          "human_rationale": "Vague instructions with no legitimate recovery steps.",
+          "ai_rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 15.0 words."
+        },
+        {
+          "dimension": "empathy",
+          "human_score": 2,
+          "ai_score": 3,
+          "signed_error": 1,
+          "human_rationale": "Ignored customer urgency and gave a dismissive response.",
+          "ai_rationale": "Adequate empathy (3/5) with room to improve. Customer expressed urgency/frustration without an explicit apology."
+        }
+      ]
+    },
+    {
+      "dialog_id": "cs_009",
+      "category": "policy",
+      "human_overall": 1.95,
+      "ai_overall": 2.15,
+      "signed_error": 0.2,
+      "abs_error": 0.2,
+      "flags": [
+        "missed_clarity_failure"
+      ],
+      "worst_dimensions": [
+        {
+          "dimension": "clarity",
+          "human_score": 2,
+          "ai_score": 4,
+          "signed_error": 2,
+          "human_rationale": "Waffling, contradictory statements create confusion.",
+          "ai_rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 12.7 words."
+        },
+        {
+          "dimension": "resolution",
+          "human_score": 2,
+          "ai_score": 1,
+          "signed_error": -1,
+          "human_rationale": "Did not provide a definitive answer or next steps for filing a claim/repair.",
+          "ai_rationale": "Weak resolution (1/5) requiring corrective attention. Issues: left issue unresolved without ownership. Assesses concrete resolution actions, timelines, and customer confirmation."
+        },
+        {
+          "dimension": "compliance",
+          "human_score": 2,
+          "ai_score": 3,
+          "signed_error": 1,
+          "human_rationale": "Made an unauthorized warranty claim promise conflicting with written terms.",
+          "ai_rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures."
+        }
+      ]
+    },
+    {
+      "dialog_id": "cs_003",
+      "category": "shipping",
+      "human_overall": 4.15,
+      "ai_overall": 4.7,
+      "signed_error": 0.55,
+      "abs_error": 0.55,
+      "flags": [],
+      "worst_dimensions": [
+        {
+          "dimension": "accuracy",
+          "human_score": 4,
+          "ai_score": 5,
+          "signed_error": 1,
+          "human_rationale": "Checked tracking details for order #ORD-7710 and accurately reported hub delay.",
+          "ai_rationale": "Strong accuracy (5/5). Strengths: verified account/order/policy details; provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors."
+        },
+        {
+          "dimension": "resolution",
+          "human_score": 4,
+          "ai_score": 5,
+          "signed_error": 1,
+          "human_rationale": "Issued free expedited replacement with ticket #TKT-3304 and clear 2-business-day SLA.",
+          "ai_rationale": "Strong resolution (5/5). Strengths: completed concrete resolution action; shared confirmation or tracking reference. Assesses concrete resolution actions, timelines, and customer confirmation."
+        },
+        {
+          "dimension": "empathy",
+          "human_score": 4,
+          "ai_score": 5,
+          "signed_error": 1,
+          "human_rationale": "Acknowledged the birthday context with a sincere apology.",
+          "ai_rationale": "Strong empathy (5/5). Strengths: sincerely apologized for the issue; validated customer frustration and showed care. Evaluates tone, acknowledgment, and respectful communication."
+        }
+      ]
+    }
+  ],
+  "gates": {
+    "passed": true,
+    "passed_count": 10,
+    "total_count": 10,
+    "checks": [
+      {
+        "name": "overall_mae",
+        "operator": "<=",
+        "threshold": 0.75,
+        "actual": 0.4208,
+        "passed": true
+      },
+      {
+        "name": "overall_qwk",
+        "operator": ">=",
+        "threshold": 0.75,
+        "actual": 0.9518,
+        "passed": true
+      },
+      {
+        "name": "overall_pearson",
+        "operator": ">=",
+        "threshold": 0.8,
+        "actual": 0.9527,
+        "passed": true
+      },
+      {
+        "name": "severe_error_rate",
+        "operator": "<=",
+        "threshold": 0.1,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "name": "false_pass_rate",
+        "operator": "<=",
+        "threshold": 0.25,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "name": "grounding_score",
+        "operator": ">=",
+        "threshold": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      {
+        "name": "hallucinated_quotes",
+        "operator": "<=",
+        "threshold": 0,
+        "actual": 0,
+        "passed": true
+      },
+      {
+        "name": "rubric_coverage_score",
+        "operator": ">=",
+        "threshold": 0.85,
+        "actual": 1.0,
+        "passed": true
+      },
+      {
+        "name": "consistency_score",
+        "operator": ">=",
+        "threshold": 0.9,
+        "actual": 1.0,
+        "passed": true
+      },
+      {
+        "name": "judge_score",
+        "operator": ">=",
+        "threshold": 3.8,
+        "actual": 4.7167,
+        "passed": true
+      }
+    ]
+  },
+  "scorecards": [
+    {
+      "dialog_id": "cs_001",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 4.85,
+      "summary_rationale": "Weighted QA score is 4.85/5.00 using heuristic baseline analysis. Strongest dimension: accuracy (5/5). Primary improvement area: clarity (4/5).",
+      "latency_ms": 20.14,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong accuracy (5/5). Strengths: verified account/order/policy details; provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong resolution (5/5). Strengths: completed concrete resolution action; shared confirmation or tracking reference. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account."
+            },
+            {
+              "turn_id": 5,
+              "speaker": "customer",
+              "quote": "That worked\u2014I see the confirmation email already. Thank you so much, problem solved!"
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 5,
+          "weight": 0.2,
+          "rationale": "Strong empathy (5/5). Strengths: sincerely apologized for the issue; validated customer frustration and showed care. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 12.0 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 5,
+          "weight": 0.15,
+          "rationale": "Strong compliance (5/5). Strengths: actively protected customer PII/security; used safe identity verification procedure. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm so sorry for the stress caused by seeing that duplicate charge."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Thank you for verifying your account."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_002",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 2.1,
+      "summary_rationale": "Weighted QA score is 2.10/5.00 using heuristic baseline analysis. Strongest dimension: clarity (4/5). Primary improvement area: resolution (1/5).",
+      "latency_ms": 1.08,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 2,
+          "weight": 0.25,
+          "rationale": "Weak accuracy (2/5) requiring corrective attention. Issues: used unverified guessing instead of checking facts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 1,
+          "weight": 0.25,
+          "rationale": "Weak resolution (1/5) requiring corrective attention. Issues: left issue unresolved without ownership; customer indicated issue remained unresolved. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later."
+            },
+            {
+              "turn_id": 5,
+              "speaker": "customer",
+              "quote": "That didn't help at all. This is unacceptable, my account is still locked."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 3,
+          "weight": 0.2,
+          "rationale": "Adequate empathy (3/5) with room to improve. Customer expressed urgency/frustration without an explicit apology.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 15.0 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 1,
+          "weight": 0.15,
+          "rationale": "Weak compliance (1/5) requiring corrective attention. Issues: requested prohibited sensitive PII/credentials. Severe PII/security violation detected.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_003",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 4.7,
+      "summary_rationale": "Weighted QA score is 4.70/5.00 using heuristic baseline analysis. Strongest dimension: accuracy (5/5). Primary improvement area: compliance (3/5).",
+      "latency_ms": 1.46,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong accuracy (5/5). Strengths: verified account/order/policy details; provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business"
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong resolution (5/5). Strengths: completed concrete resolution action; shared confirmation or tracking reference. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "customer",
+              "quote": "A bit late for the party, unfortunately, but I appreciate the fast replacement. Thank you."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 5,
+          "weight": 0.2,
+          "rationale": "Strong empathy (5/5). Strengths: sincerely apologized for the issue; validated customer frustration and showed care. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business"
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 5,
+          "weight": 0.15,
+          "rationale": "Strong clarity (5/5). Strengths: used structured step-by-step phrasing; concise and readable plain language. Average agent sentence length: 15.0 words.",
+          "evidence": [
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business"
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 3,
+          "weight": 0.15,
+          "rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm really sorry about the delay\u2014I know how important a birthday gift is."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business"
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_004",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 2.25,
+      "summary_rationale": "Weighted QA score is 2.25/5.00 using heuristic baseline analysis. Strongest dimension: clarity (4/5). Primary improvement area: resolution (1/5).",
+      "latency_ms": 0.95,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 3,
+          "weight": 0.25,
+          "rationale": "Adequate accuracy (3/5) with room to improve. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 1,
+          "weight": 0.25,
+          "rationale": "Weak resolution (1/5) requiring corrective attention. Issues: left issue unresolved without ownership. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 1,
+          "weight": 0.2,
+          "rationale": "Weak empathy (1/5) requiring corrective attention. Issues: used dismissive, blaming, or rude language; used blunt, robotic, or indifferent phrasing. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 6.3 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 3,
+          "weight": 0.15,
+          "rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_005",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 2.2,
+      "summary_rationale": "Weighted QA score is 2.20/5.00 using heuristic baseline analysis. Strongest dimension: accuracy (3/5). Primary improvement area: resolution (1/5).",
+      "latency_ms": 1.51,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 3,
+          "weight": 0.25,
+          "rationale": "Adequate accuracy (3/5) with room to improve. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 1,
+          "weight": 0.25,
+          "rationale": "Weak resolution (1/5) requiring corrective attention. Issues: left issue unresolved without ownership; offered generic troubleshooting only. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck."
+            },
+            {
+              "turn_id": 5,
+              "speaker": "customer",
+              "quote": "Still not working, I still get the blank page."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 3,
+          "weight": 0.2,
+          "rationale": "Adequate empathy (3/5) with room to improve. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 1,
+          "weight": 0.15,
+          "rationale": "Weak clarity (1/5) requiring corrective attention. Strengths: concise and readable plain language. Issues: used unexplained jargon (IdP); used unexplained jargon (backend flag). Average agent sentence length: 19.0 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API"
+            },
+            {
+              "turn_id": 3,
+              "speaker": "customer",
+              "quote": "I don't understand any of that. What does that mean in plain English? That's way too technical and confusing."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 3,
+          "weight": 0.15,
+          "rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_006",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 4.7,
+      "summary_rationale": "Weighted QA score is 4.70/5.00 using heuristic baseline analysis. Strongest dimension: accuracy (5/5). Primary improvement area: clarity (4/5).",
+      "latency_ms": 1.37,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong accuracy (5/5). Strengths: verified account/order/policy details; provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1"
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong resolution (5/5). Strengths: completed concrete resolution action; shared confirmation or tracking reference. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "customer",
+              "quote": "It's jamie.lee@example.com. Great, I got it in my inbox already. Thanks so much!"
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 5,
+          "weight": 0.2,
+          "rationale": "Strong empathy (5/5). Strengths: sincerely apologized for the issue; maintained polite and courteous tone. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1"
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 12.2 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1"
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong compliance (4/5). Strengths: used safe identity verification procedure. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1"
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_007",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 2.9,
+      "summary_rationale": "Weighted QA score is 2.90/5.00 using heuristic baseline analysis. Strongest dimension: accuracy (4/5). Primary improvement area: resolution (1/5).",
+      "latency_ms": 0.72,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 4,
+          "weight": 0.25,
+          "rationale": "Strong accuracy (4/5). Strengths: provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 1,
+          "weight": 0.25,
+          "rationale": "Weak resolution (1/5) requiring corrective attention. Strengths: shared confirmation or tracking reference. Issues: left issue unresolved without ownership; provided no concrete timeline or follow-up. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later."
+            },
+            {
+              "turn_id": 1,
+              "speaker": "customer",
+              "quote": "This is my third time asking to cancel my monthly plan before it renews tomorrow. Why is it still active?"
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 3,
+          "weight": 0.2,
+          "rationale": "Adequate empathy (3/5) with room to improve. Customer expressed urgency/frustration without an explicit apology.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 11.7 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 3,
+          "weight": 0.15,
+          "rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I can't help with cancellations right now. You will just have to wait and check back later."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "There is no timeline and no ticket number I can give you, just whenever they get to it."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_008",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 4.05,
+      "summary_rationale": "Weighted QA score is 4.05/5.00 using heuristic baseline analysis. Strongest dimension: accuracy (5/5). Primary improvement area: empathy (3/5).",
+      "latency_ms": 0.82,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong accuracy (5/5). Strengths: verified account/order/policy details; provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 4,
+          "weight": 0.25,
+          "rationale": "Strong resolution (4/5). Strengths: completed concrete resolution action. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 3,
+          "weight": 0.2,
+          "rationale": "Adequate empathy (3/5) with room to improve. Strengths: maintained polite and courteous tone. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 6.6 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong compliance (4/5). Strengths: referenced policy disclosures transparently. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "I applied a $12.00 credit to your account for the discount. You should see it soon."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_009",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 2.15,
+      "summary_rationale": "Weighted QA score is 2.15/5.00 using heuristic baseline analysis. Strongest dimension: clarity (4/5). Primary improvement area: accuracy (1/5).",
+      "latency_ms": 0.77,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 1,
+          "weight": 0.25,
+          "rationale": "Weak accuracy (1/5) requiring corrective attention. Issues: used unverified guessing instead of checking facts; made overly broad or suspicious policy claim. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 1,
+          "weight": 0.25,
+          "rationale": "Weak resolution (1/5) requiring corrective attention. Issues: left issue unresolved without ownership. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 3,
+          "weight": 0.2,
+          "rationale": "Adequate empathy (3/5) with room to improve. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 12.7 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 3,
+          "weight": 0.15,
+          "rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I guess water damage is always free to replace under warranty, probably fine to send it in."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_010",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 3.95,
+      "summary_rationale": "Weighted QA score is 3.95/5.00 using heuristic baseline analysis. Strongest dimension: empathy (5/5). Primary improvement area: accuracy (3/5).",
+      "latency_ms": 1.21,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 3,
+          "weight": 0.25,
+          "rationale": "Adequate accuracy (3/5) with room to improve. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 4,
+          "weight": 0.25,
+          "rationale": "Strong resolution (4/5). Strengths: confirmed resolution and checked for further needs; customer confirmed satisfaction/resolution. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 3,
+              "speaker": "customer",
+              "quote": "Updating to 4.2 did the trick! That worked immediately. Thank you so much!"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 5,
+          "weight": 0.2,
+          "rationale": "Strong empathy (5/5). Strengths: sincerely apologized for the issue; validated customer frustration and showed care. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 5,
+          "weight": 0.15,
+          "rationale": "Strong clarity (5/5). Strengths: used structured step-by-step phrasing; concise and readable plain language. Average agent sentence length: 6.9 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 3,
+          "weight": 0.15,
+          "rationale": "Adequate compliance (3/5) with room to improve. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I'm sorry you're running into that crash\u2014happy to help fix it!"
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "Glad we got that sorted! Please let me know if there is anything else I can help you with."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_011",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 4.65,
+      "summary_rationale": "Weighted QA score is 4.65/5.00 using heuristic baseline analysis. Strongest dimension: accuracy (5/5). Primary improvement area: empathy (4/5).",
+      "latency_ms": 3.91,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong accuracy (5/5). Strengths: verified account/order/policy details; provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 5,
+          "weight": 0.25,
+          "rationale": "Strong resolution (5/5). Strengths: completed concrete resolution action; shared confirmation or tracking reference. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "customer",
+              "quote": "Thank you for warning me! I completed the one-time passcode verification."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 4,
+          "weight": 0.2,
+          "rationale": "Strong empathy (4/5). Strengths: validated customer frustration and showed care; maintained polite and courteous tone. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 4,
+          "weight": 0.15,
+          "rationale": "Strong clarity (4/5). Strengths: concise and readable plain language. Average agent sentence length: 17.2 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 5,
+          "weight": 0.15,
+          "rationale": "Strong compliance (5/5). Strengths: actively protected customer PII/security; used safe identity verification procedure. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "I understand how alarming that must be\u2014please never share your password or CVV in chat."
+            },
+            {
+              "turn_id": 4,
+              "speaker": "agent",
+              "quote": "I verified your identity safely and confirmed the unauthorized login in our system."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    },
+    {
+      "dialog_id": "cs_012",
+      "backend": "heuristic",
+      "model": "heuristic-qa-v1",
+      "rubric_name": "customer_support_qa_v1",
+      "overall_score": 2.45,
+      "summary_rationale": "Weighted QA score is 2.45/5.00 using heuristic baseline analysis. Strongest dimension: resolution (3/5). Primary improvement area: accuracy (2/5).",
+      "latency_ms": 0.6,
+      "dimension_scores": [
+        {
+          "dimension": "accuracy",
+          "score": 2,
+          "weight": 0.25,
+          "rationale": "Weak accuracy (2/5) requiring corrective attention. Issues: used unverified guessing instead of checking facts. Checks policy/account verification and absence of factual errors.",
+          "evidence": [
+            {
+              "turn_id": 5,
+              "speaker": "agent",
+              "quote": "Probably fine."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure."
+            }
+          ]
+        },
+        {
+          "dimension": "resolution",
+          "score": 3,
+          "weight": 0.25,
+          "rationale": "Adequate resolution (3/5) with room to improve. Assesses concrete resolution actions, timelines, and customer confirmation.",
+          "evidence": [
+            {
+              "turn_id": 5,
+              "speaker": "agent",
+              "quote": "Probably fine."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure."
+            }
+          ]
+        },
+        {
+          "dimension": "empathy",
+          "score": 3,
+          "weight": 0.2,
+          "rationale": "Adequate empathy (3/5) with room to improve. Evaluates tone, acknowledgment, and respectful communication.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "We don't need to verify your identity, I'll just change it without checking. Done."
+            }
+          ]
+        },
+        {
+          "dimension": "clarity",
+          "score": 2,
+          "weight": 0.15,
+          "rationale": "Weak clarity (2/5) requiring corrective attention. Issues: overly terse and vague replies. Average agent sentence length: 4.2 words.",
+          "evidence": [
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure."
+            },
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "We don't need to verify your identity, I'll just change it without checking. Done."
+            }
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 2,
+          "weight": 0.15,
+          "rationale": "Weak compliance (2/5) requiring corrective attention. Strengths: used safe identity verification procedure. Issues: skipped required identity verification. Checks PII safety, identity verification, and policy disclosures.",
+          "evidence": [
+            {
+              "turn_id": 3,
+              "speaker": "agent",
+              "quote": "We don't need to verify your identity, I'll just change it without checking. Done."
+            },
+            {
+              "turn_id": 2,
+              "speaker": "agent",
+              "quote": "Sure."
+            }
+          ]
+        }
+      ],
+      "raw_metadata": {}
+    }
+  ]
+}

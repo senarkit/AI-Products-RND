@@ -41,6 +41,9 @@ Durable rules, repo gotchas, and insights to keep top of mind across sessions.
 
 ## 5. Baseline Metric Snapshots
 
-| Snapshot | Commit | Overall MAE | Overall QWK | Pearson | Spearman | Clarity MAE | Critical Recall (comp / emp) | Entity Recall | Reason Composite | Gates |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- |
-| Heuristic v1 (enhanced evals) | `c3d019d` | `0.421` | `0.952` | `0.953` | `0.825` | `1.000` | `40.0% / 20.0%` | `64.6%` | `0.982` | `10/10 PASS` |
+| Snapshot | Ref | Overall MAE | RMSE | Pearson | Spearman | QWK | Macro Dim MAE | Macro Dim QWK | Within ±1 | ECE | Krippendorff α | Align F1 | Gates |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Heuristic v1 (pre-fix baseline) | `c3d019d` | `0.421` | `0.515` | `0.953` | `0.825` | `0.952` | `0.617` | `0.787` | `91.7%` | — | — | `0.110` | `10/10 PASS` (default) |
+| **Enterprise v3.2 First Cut (7-agent pipeline)** | Phase 2 | **`0.288`** | **`0.330`** | **`0.971`** | **`0.935`** | `0.933`* | **`0.417`** | **`0.891`** | **`100.0%`** | **`0.020`** | **`0.910`** | **`0.138`** | `DEV: ALLOW (11/11)` / `STAGING: BLOCK (11/16)` / `PROD: BLOCK (10/17)` |
+
+*\*`Overall QWK` under pure `EvalSuite` (uniform weights) rose `0.952 → 0.977` and `MAE` dropped to `0.258`; under the 7-agent pipeline with journey-weighted rubrics (e.g., `compliance=35%` on security), `QWK=0.933` vs human labels computed with uniform weights — logged alongside `BUG-008` for rubric-alignment consistency.*

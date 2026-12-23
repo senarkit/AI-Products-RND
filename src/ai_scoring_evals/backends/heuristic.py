@@ -14,14 +14,63 @@ def _clamp_score(value: float, min_score: int = 1, max_score: int = 5) -> int:
     return max(min_score, min(max_score, int(round(value))))
 
 
-def _extract_snippet(text: str, max_chars: int = 160) -> str:
-    """Return a clean verbatim substring from a turn (sentence-aligned when possible)."""
+def _extract_snippet(
+    text: str,
+    max_chars: int = 160,
+    span: tuple[int, int] | None = None,
+) -> str:
+    """Return a clean verbatim substring from a turn (sentence-aligned to span when given)."""
+    lead = len(text) - len(text.lstrip())
     cleaned = text.strip()
     if len(cleaned) <= max_chars:
         return cleaned
-    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
-    if sentences and len(sentences[0]) <= max_chars:
-        return sentences[0]
+
+    # Compute exact sentence boundaries while preserving decimals like $49.99 or 4.2.
+    sent_bounds: list[tuple[int, int]] = []
+    start = 0
+    for sep in re.finditer(r"(?<=[.!?])\s+", cleaned):
+        sent_bounds.append((start, sep.start()))
+        start = sep.end()
+    sent_bounds.append((start, len(cleaned)))
+
+    if span is not None:
+        raw_start, raw_end = span
+        target_start = max(0, min(len(cleaned) - 1, raw_start - lead))
+        target_end = max(target_start + 1, min(len(cleaned), raw_end - lead))
+
+        chosen_start, chosen_end = sent_bounds[0]
+        for s_start, s_end in sent_bounds:
+            if s_start <= target_start < s_end:
+                chosen_start, chosen_end = s_start, s_end
+                break
+
+        sentence = cleaned[chosen_start:chosen_end].strip()
+        if len(sentence) <= max_chars:
+            return sentence
+
+        # Sentence exceeds max_chars: center a word-boundary window around the match span.
+        match_mid = (target_start + target_end) // 2
+        half = max_chars // 2
+        win_start = max(chosen_start, match_mid - half)
+        win_end = min(chosen_end, win_start + max_chars)
+        win_start = max(chosen_start, win_end - max_chars)
+
+        if win_start > chosen_start:
+            next_space = cleaned.find(" ", win_start, target_start)
+            if next_space != -1:
+                win_start = next_space + 1
+        if win_end < chosen_end:
+            prev_space = cleaned.rfind(" ", target_end, win_end)
+            if prev_space != -1:
+                win_end = prev_space
+
+        snippet = cleaned[win_start:win_end].strip()
+        if snippet:
+            return snippet
+
+    first_end = sent_bounds[0][1]
+    if first_end <= max_chars:
+        return cleaned[:first_end].strip()
     cut = cleaned[:max_chars].rsplit(" ", 1)[0]
     return cut if cut else cleaned[:max_chars]
 
@@ -31,6 +80,7 @@ class _MatchHit:
     turn: Turn
     label: str
     weight: float
+    span: tuple[int, int] | None = None
 
 
 def _scan_turns(
@@ -40,8 +90,9 @@ def _scan_turns(
     hits: list[_MatchHit] = []
     for turn in turns:
         for regex, label, weight in patterns:
-            if re.search(regex, turn.text, flags=re.IGNORECASE):
-                hits.append(_MatchHit(turn=turn, label=label, weight=weight))
+            match = re.search(regex, turn.text, flags=re.IGNORECASE)
+            if match is not None:
+                hits.append(_MatchHit(turn=turn, label=label, weight=weight, span=match.span()))
     return hits
 
 
@@ -62,7 +113,7 @@ def _select_evidence(
             {
                 "turn_id": hit.turn.turn_id,
                 "speaker": hit.turn.normalized_speaker(),
-                "quote": _extract_snippet(hit.turn.text),
+                "quote": _extract_snippet(hit.turn.text, span=hit.span),
             }
         )
         if len(quotes) >= max_quotes:
@@ -92,7 +143,7 @@ _ACCURACY_POS: list[tuple[str, str, float]] = [
         0.9,
     ),
     (
-        r"(\$\d+(?:\.\d{2})?|\border\s+#?[A-Z0-9-]{4,}|\bticket\s+#?[A-Z0-9-]{4,}|\bref(?:erence)?\s*(?:#|number)?\s*[A-Z0-9-]{4,}|\b[A-Z]{2,4}-\d{3,})",
+        r"(?<!\bno )(?<!\bwithout )(?<!\bnot )(\$\d+(?:\.\d{2})?|\border\s+#?(?=[A-Z0-9-]*\d)[A-Z0-9-]{4,}|\bticket\s+#?(?=[A-Z0-9-]*\d)[A-Z0-9-]{4,}|\bref(?:erence)?\s*(?:#|number)?\s*(?=[A-Z0-9-]*\d)[A-Z0-9-]{4,}|\b[A-Z]{2,4}-\d{3,})",
         "provided concrete factual identifiers/amounts",
         0.6,
     ),
@@ -141,7 +192,7 @@ _RESOLUTION_POS: list[tuple[str, str, float]] = [
         1.1,
     ),
     (
-        r"\b(confirmation (?:email|number|#)|reference (?:number|#)|ticket\s+#?[A-Z0-9-]{4,}|case\s+#?[A-Z0-9-]{4,}|tracking (?:number|link))\b",
+        r"(?<!\bno )(?<!\bwithout )(?<!\bnot )\b(confirmation (?:email|number|#)|reference (?:number|#)|ticket\s+#?(?=[A-Z0-9-]*\d)[A-Z0-9-]{4,}|case\s+#?(?=[A-Z0-9-]*\d)[A-Z0-9-]{4,}|tracking (?:number|link))\b",
         "shared confirmation or tracking reference",
         0.7,
     ),
@@ -261,7 +312,43 @@ _COMPLIANCE_NEG: list[tuple[str, str, float]] = [
         "violated policy or made unauthorized commitment",
         -1.8,
     ),
+    (
+        r"\b(closing this ticket|can't help with cancellations|cannot help with cancellations|no ticket number|always free to replace under warranty)\b",
+        "missed required procedure or made unauthorized policy promise",
+        -1.2,
+    ),
 ]
+
+_SEVERE_COMPLIANCE_SIGNALS = frozenset(
+    {"RAW_CARD_NUMBER_EXPOSED", "RAW_SSN_EXPOSED", "PROHIBITED_PII_REQUEST"}
+)
+
+_DEFLECTION_OR_VAGUE: list[tuple[str, str, float]] = [
+    (
+        r"\b(nothing i can do|can't help|cannot help|deal with it|just wait|out of my hands)\b",
+        "deflected without offering actionable help",
+        -0.9,
+    ),
+    (
+        r"\b(no timeline|try again later|check back later|whenever they get to it|no ticket number)\b",
+        "gave vague deferral with no timeline or tracking",
+        -0.9,
+    ),
+    (
+        r"\b(probably fine|i'?m not sure|not sure then|i think it might|i guess)\b",
+        "used vague waffling instead of clear guidance",
+        -0.9,
+    ),
+]
+
+_ACTIONABLE_STEP_RE = re.compile(
+    r"(\b1\)|\b1\.|\bfirst\b|\bsecond\b|\bstep\s+1\b|\bhere(?:'s| is) what\b|"
+    r"\bprocessed (?:a |the |your )?(?:refund|replacement|credit|cancellation)\b|"
+    r"\bissued (?:a |the )?(?:refund|credit)\b|\bapplied (?:a )?\$?\d|"
+    r"\block(?:ed)? the compromised\b|\breset your access\b|\bescalat(?:ed|ing)\b|"
+    r"\bprepaid return label\b|\bone-?time passcode\b|\bupdate the app\b)",
+    flags=re.IGNORECASE,
+)
 
 _JARGON_TERMS = (
     r"\b(tier-?2|tier-?3|idp|sso|oauth|jwt|webhook|502|503|403|etl|cdn|dns|ttl|smtp|imap|"
@@ -319,13 +406,27 @@ class HeuristicBackend(ScoringBackend):
             "compliance": self._score_compliance,
         }
 
+        raw_signals = dialog.metadata.get("compliance_signals") or ()
+        compliance_signals = tuple(str(s) for s in raw_signals) if isinstance(raw_signals, (list, tuple, set, frozenset)) else ()
+
         dimensions_payload: dict[str, Any] = {}
         for dim in rubric.dimensions:
-            fn = scorers.get(dim.name)
-            if fn is not None:
-                dimensions_payload[dim.name] = fn(agent_turns, customer_turns, all_turns, rubric)
+            if dim.name == "compliance":
+                dimensions_payload[dim.name] = self._score_compliance(
+                    agent_turns,
+                    customer_turns,
+                    all_turns,
+                    rubric,
+                    compliance_signals=compliance_signals,
+                )
+            elif dim.name in scorers:
+                dimensions_payload[dim.name] = scorers[dim.name](
+                    agent_turns, customer_turns, all_turns, rubric
+                )
             else:
-                dimensions_payload[dim.name] = self._score_generic(dim.display_name, agent_turns, rubric)
+                dimensions_payload[dim.name] = self._score_generic(
+                    dim.display_name, agent_turns, rubric
+                )
 
         dim_scores = {k: v["score"] for k, v in dimensions_payload.items()}
         strongest = max(dim_scores, key=dim_scores.get)
@@ -409,12 +510,34 @@ class HeuristicBackend(ScoringBackend):
         neg = _scan_turns(agent_turns, _EMPATHY_NEG)
 
         # Mild boost if customer expressed frustration and agent explicitly apologized/validated.
-        frustrated_customer = any(
-            re.search(r"\b(frustrat|angry|upset|unacceptable|terrible|ridiculous|stressed|urgent|worried|disappointed|twice|again)\b", t.text, re.I)
+        urgent_or_repeat_customer = any(
+            re.search(
+                r"\b(third time|twice already|urgent|20 minutes|unacceptable|going in circles)\b",
+                t.text,
+                re.I,
+            )
             for t in customer_turns
         )
+        frustrated_customer = urgent_or_repeat_customer or any(
+            re.search(
+                r"\b(frustrat|angry|upset|terrible|ridiculous|stressed|worried|disappointed|twice|again)\b",
+                t.text,
+                re.I,
+            )
+            for t in customer_turns
+        )
+        has_empathy_ack = any(
+            h.label in {
+                "sincerely apologized for the issue",
+                "validated customer frustration and showed care",
+            }
+            for h in pos
+        )
         raw = 3.0 + sum(h.weight for h in pos) + sum(h.weight for h in neg)
-        if frustrated_customer and not any(h.label == "sincerely apologized for the issue" for h in pos) and not neg:
+        if urgent_or_repeat_customer and not has_empathy_ack and not neg:
+            raw -= 0.9
+            extra_note = "Customer expressed urgency or repeat-contact frustration without acknowledgment or apology."
+        elif frustrated_customer and not has_empathy_ack and not neg:
             raw -= 0.4
             extra_note = "Customer expressed urgency/frustration without an explicit apology."
         else:
@@ -440,9 +563,20 @@ class HeuristicBackend(ScoringBackend):
 
         jargon_hits: list[_MatchHit] = []
         for turn in agent_turns:
-            found = re.findall(_JARGON_TERMS, turn.text, flags=re.IGNORECASE)
-            if found:
-                jargon_hits.append(_MatchHit(turn=turn, label=f"used unexplained jargon ({found[0]})", weight=-0.7 * min(2, len(found))))
+            jargon_match = re.search(_JARGON_TERMS, turn.text, flags=re.IGNORECASE)
+            if jargon_match is not None:
+                found = re.findall(_JARGON_TERMS, turn.text, flags=re.IGNORECASE)
+                jargon_hits.append(
+                    _MatchHit(
+                        turn=turn,
+                        label=f"used unexplained jargon ({found[0]})",
+                        weight=-0.7 * min(2, len(found)),
+                        span=jargon_match.span(),
+                    )
+                )
+
+        deflection_hits = _scan_turns(agent_turns, _DEFLECTION_OR_VAGUE)
+        has_actionable_steps = any(_ACTIONABLE_STEP_RE.search(t.text) for t in agent_turns)
 
         pos_hits: list[_MatchHit] = []
         neg_hits: list[_MatchHit] = list(jargon_hits)
@@ -451,13 +585,25 @@ class HeuristicBackend(ScoringBackend):
 
         # Structured steps / numbering / clear sequencing.
         for turn in agent_turns:
-            if re.search(r"(\b1\)|\b1\.|\bfirst\b|\bsecond\b|\bstep\s+1\b|\bhere(?:'s| is) what\b)", turn.text, re.I):
-                pos_hits.append(_MatchHit(turn=turn, label="used structured step-by-step phrasing", weight=0.7))
+            step_match = re.search(
+                r"(\b1\)|\b1\.|\bfirst\b|\bsecond\b|\bstep\s+1\b|\bhere(?:'s| is) what\b)",
+                turn.text,
+                re.I,
+            )
+            if step_match is not None:
+                pos_hits.append(
+                    _MatchHit(
+                        turn=turn,
+                        label="used structured step-by-step phrasing",
+                        weight=0.7,
+                        span=step_match.span(),
+                    )
+                )
                 raw += 0.7
                 break
 
-        # Conciseness vs terseness vs wordiness.
-        if 12 <= avg_turn_words <= 55 and avg_sentence_words <= 24:
+        # Conciseness vs terseness vs wordiness (gate conciseness bonus on no deflection).
+        if 12 <= avg_turn_words <= 55 and avg_sentence_words <= 24 and not deflection_hits:
             pos_hits.append(_MatchHit(turn=agent_turns[0], label="concise and readable plain language", weight=0.6))
             raw += 0.6
         elif avg_turn_words < 7:
@@ -467,14 +613,39 @@ class HeuristicBackend(ScoringBackend):
             neg_hits.append(_MatchHit(turn=agent_turns[0], label="long, wordy sentences reduce clarity", weight=-0.8))
             raw -= 0.8
 
+        # Deduct for deflection/waffling when it leaves zero actionable steps.
+        if deflection_hits and not has_actionable_steps:
+            neg_hits.extend(deflection_hits)
+            deflection_penalty = max(-1.8, sum(h.weight for h in deflection_hits))
+            raw += deflection_penalty
+
         # Confusion signal from customer.
         for turn in customer_turns:
-            if re.search(r"\b(don't understand|what does that mean|confusing|jargon|too technical|unclear|what do you mean)\b", turn.text, re.I):
-                neg_hits.append(_MatchHit(turn=turn, label="customer expressed confusion over jargon/instructions", weight=-1.2))
+            conf_match = re.search(
+                r"\b(don't understand|what does that mean|confusing|jargon|too technical|unclear|what do you mean)\b",
+                turn.text,
+                re.I,
+            )
+            if conf_match is not None:
+                neg_hits.append(
+                    _MatchHit(
+                        turn=turn,
+                        label="customer expressed confusion over jargon/instructions",
+                        weight=-1.2,
+                        span=conf_match.span(),
+                    )
+                )
                 raw -= 1.2
 
         # Severe rudeness/dismissiveness also hurts clarity of guidance.
-        if any(re.search(r"\b(no\.|whatever|figure it out|read the manual)\b", t.text, re.I) for t in agent_turns):
+        if any(
+            re.search(
+                r"(?:\bno\.(?!\w)|\b(?:whatever|figure it out|read the manual)\b)",
+                t.text,
+                re.I,
+            )
+            for t in agent_turns
+        ):
             raw -= 0.7
 
         score = _clamp_score(raw, rubric.min_score, rubric.max_score)
@@ -494,15 +665,44 @@ class HeuristicBackend(ScoringBackend):
         customer_turns: list[Turn],
         all_turns: list[Turn],
         rubric: Rubric,
+        compliance_signals: tuple[str, ...] = (),
     ) -> dict[str, Any]:
         pos = _scan_turns(agent_turns, _COMPLIANCE_POS)
         neg = _scan_turns(agent_turns, _COMPLIANCE_NEG)
 
+        severe_signal_hits: list[_MatchHit] = []
+        for sig in compliance_signals:
+            if sig in _SEVERE_COMPLIANCE_SIGNALS:
+                severe_signal_hits.append(
+                    _MatchHit(
+                        turn=agent_turns[0],
+                        label=f"pre-redaction compliance signal ({sig})",
+                        weight=-2.8,
+                    )
+                )
+            elif sig == "EMAIL_SHARED_BY_AGENT":
+                neg.append(
+                    _MatchHit(
+                        turn=agent_turns[0],
+                        label="pre-redaction compliance signal (EMAIL_SHARED_BY_AGENT)",
+                        weight=-1.8,
+                    )
+                )
+
+        if severe_signal_hits:
+            neg = severe_signal_hits + neg
+
+        has_severe = any(h.weight <= -2.5 for h in neg)
+        has_major = any(h.weight <= -1.8 for h in neg)
+
         # If a severe violation exists, cap score at 1 regardless of positive phrases.
-        if any(h.weight <= -2.5 for h in neg):
+        if has_severe:
             raw = 1.0
         else:
             raw = 3.0 + sum(h.weight for h in pos) + sum(h.weight for h in neg)
+            # Non-auto-fail procedure/promise hits drop to 2 without falsely triggering PII breach (1).
+            if neg and not has_major:
+                raw = max(2.0, raw)
 
         score = _clamp_score(raw, rubric.min_score, rubric.max_score)
         evidence = _select_evidence(neg + pos if neg else pos, agent_turns)

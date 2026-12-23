@@ -24,7 +24,11 @@ def build_scoring_system_prompt(rubric: Rubric) -> str:
     )
 
 
-def build_scoring_user_prompt(dialog: Dialog, rubric: Rubric) -> str:
+def build_scoring_user_prompt(
+    dialog: Dialog,
+    rubric: Rubric,
+    research_context: str | None = None,
+) -> str:
     """Build the user prompt containing rubric anchors, transcript, and JSON schema."""
     rubric_lines = [f"Rubric: {rubric.name}"]
     for dim in rubric.dimensions:
@@ -53,8 +57,13 @@ def build_scoring_user_prompt(dialog: Dialog, rubric: Rubric) -> str:
         "summary_rationale": "Concise overall summary of strengths and key improvement areas.",
     }
 
+    context_block = ""
+    if research_context and research_context.strip():
+        context_block = f"\n\n## Research Context\n{research_context.strip()}"
+
     return (
         "\n".join(rubric_lines)
+        + context_block
         + f"\n\n## Dialog (id: {dialog.dialog_id}, category: {dialog.category})\n"
         + dialog.format_transcript()
         + "\n\n## Required JSON Output Schema\n"

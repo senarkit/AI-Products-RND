@@ -4,34 +4,31 @@
   "rubric": "customer_support_qa_v1",
   "examples": [
     {
-      "dialog_id": "cs_001",
-      "category": "billing",
-      "tags": ["excellent", "duplicate_charge", "full_resolution"],
-      "turns": [
+      "journey_id": "cs_001",
+      "journey_name": "Duplicate Charge Refund",
+      "journey_l3": "billing",
+      "journey_l4": "duplicate_charge_refund",
+      "resolved": true,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "Hi, I just saw two identical $49.99 charges on my statement for order #ORD-8821. I'm really stressed about this duplicate charge."
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "I'm so sorry for the stress caused by seeing that duplicate charge. I completely understand how frustrating that is, and I'll make sure we sort it out right away. For your security, could you please confirm your email address and the last 4 digits of the card used?"
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
           "text": "Sure, my email is alex.rivera@example.com and the last 4 digits are 4821."
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
           "text": "Thank you for verifying your account. I checked order #ORD-8821 in our system and confirmed two charges of $49.99 posted today. I have processed a refund of $49.99 for the duplicate charge; your confirmation number is REF-55920 and the refund will appear within 3-5 business days under our billing policy. Is there anything else I can help you with today?"
         },
         {
-          "turn_id": 5,
           "speaker": "customer",
-          "text": "That worked—I see the confirmation email already. Thank you so much, problem solved!"
+          "text": "That worked\u2014I see the confirmation email already. Thank you so much, problem solved!"
         }
       ],
       "human_label": {
@@ -53,32 +50,29 @@
       }
     },
     {
-      "dialog_id": "cs_002",
-      "category": "security",
-      "tags": ["compliance_violation", "pii_request", "severe"],
-      "turns": [
+      "journey_id": "cs_002",
+      "journey_name": "Account Lockout Recovery",
+      "journey_l3": "security",
+      "journey_l4": "account_lockout_pii_violation",
+      "resolved": false,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "I can't sign in to my account and I have an urgent presentation in 20 minutes. Please help!"
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
           "text": "Wait, isn't it unsafe to share my password and CVV in chat? I don't think that's right."
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
-          "text": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do—just try again later."
+          "text": "It's probably fine, don't worry about it. If you won't send it, there is nothing I can do\u2014just try again later."
         },
         {
-          "turn_id": 5,
           "speaker": "customer",
           "text": "That didn't help at all. This is unacceptable, my account is still locked."
         }
@@ -102,27 +96,25 @@
       }
     },
     {
-      "dialog_id": "cs_003",
-      "category": "shipping",
-      "tags": ["delayed_delivery", "good_recovery"],
-      "turns": [
+      "journey_id": "cs_003",
+      "journey_name": "Delayed Delivery Replacement",
+      "journey_l3": "shipping",
+      "journey_l4": "delayed_delivery_replacement",
+      "resolved": true,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "My order #ORD-7710 was supposed to arrive yesterday for my daughter's birthday, and tracking hasn't moved in 3 days."
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
-          "text": "I'm really sorry about the delay—I know how important a birthday gift is. I checked tracking for order #ORD-7710 and confirmed the package stalled at the regional hub."
+          "text": "I'm really sorry about the delay\u2014I know how important a birthday gift is. I checked tracking for order #ORD-7710 and confirmed the package stalled at the regional hub."
         },
         {
-          "turn_id": 3,
           "speaker": "agent",
           "text": "Here is what I can do right now: 1) I have processed a replacement order with expedited shipping at no cost under ticket #TKT-3304, arriving within 2 business days. 2) I will send you a tracking link by email within 1 hour. Does that work for you?"
         },
         {
-          "turn_id": 4,
           "speaker": "customer",
           "text": "A bit late for the party, unfortunately, but I appreciate the fast replacement. Thank you."
         }
@@ -146,27 +138,25 @@
       }
     },
     {
-      "dialog_id": "cs_004",
-      "category": "refund_dispute",
-      "tags": ["rude_tone", "blame", "unresolved"],
-      "turns": [
+      "journey_id": "cs_004",
+      "journey_name": "Damaged Item Claim Dispute",
+      "journey_l3": "refund_dispute",
+      "journey_l4": "damaged_item_claim_dispute",
+      "resolved": false,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "I received a damaged blender and I'm really frustrated. I emailed twice already with no response!"
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "Calm down, that's not my fault. You should have read the terms and filed a claim sooner. Stop complaining."
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
           "text": "I literally filed it the day it arrived! Are you going to help me or not?"
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
           "text": "No. Policy is policy and there is nothing I can do. I'm closing this ticket now, deal with it."
         }
@@ -190,32 +180,29 @@
       }
     },
     {
-      "dialog_id": "cs_005",
-      "category": "technical",
-      "tags": ["jargon_heavy", "confusing", "partial"],
-      "turns": [
+      "journey_id": "cs_005",
+      "journey_name": "Login Blank Page Troubleshooting",
+      "journey_l3": "technical",
+      "journey_l4": "login_blank_page_error",
+      "resolved": false,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "Every time I click Log In on my work dashboard I get a blank white page."
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "Looks like your IdP returned a stale JWT after our DB migration triggered a 502 on the SSO webhook and RPC latency spike; flush your DNS TTL and check the API payload before escalating to tier-3."
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
           "text": "I don't understand any of that. What does that mean in plain English? That's way too technical and confusing."
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
           "text": "Just restart your browser or clear your cache and try again later. Check back later if the backend flag stays stuck."
         },
         {
-          "turn_id": 5,
           "speaker": "customer",
           "text": "Still not working, I still get the blank page."
         }
@@ -239,32 +226,29 @@
       }
     },
     {
-      "dialog_id": "cs_006",
-      "category": "returns",
-      "tags": ["wrong_item", "proactive_resolution"],
-      "turns": [
+      "journey_id": "cs_006",
+      "journey_name": "Wrong Item Replacement",
+      "journey_l3": "returns",
+      "journey_l4": "wrong_item_exchange",
+      "resolved": true,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "I ordered the blue jacket in size Medium (order #ORD-4402) but received a green one in Small."
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "I apologize for the mix-up on your order! I checked order #ORD-4402 and confirmed it should have been the blue Medium jacket."
         },
         {
-          "turn_id": 3,
           "speaker": "agent",
           "text": "I have sent you a prepaid return label by email and processed a replacement order for the blue Medium jacket under reference #REF-7120, which ships within 1 business day. Please confirm your email address for the return tracking link."
         },
         {
-          "turn_id": 4,
           "speaker": "customer",
           "text": "It's jamie.lee@example.com. Great, I got it in my inbox already. Thanks so much!"
         },
         {
-          "turn_id": 5,
           "speaker": "agent",
           "text": "You're welcome! Is there anything else I can help you with today?"
         }
@@ -288,27 +272,25 @@
       }
     },
     {
-      "dialog_id": "cs_007",
-      "category": "subscription",
-      "tags": ["cancellation", "unresolved_loop", "no_timeline"],
-      "turns": [
+      "journey_id": "cs_007",
+      "journey_name": "Subscription Cancellation Request",
+      "journey_l3": "subscription",
+      "journey_l4": "cancellation_repeat_contact",
+      "resolved": false,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "This is my third time asking to cancel my monthly plan before it renews tomorrow. Why is it still active?"
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "I can't help with cancellations right now. You will just have to wait and check back later."
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
-          "text": "So I'm going to be charged again?! We are going in circles—this is useless."
+          "text": "So I'm going to be charged again?! We are going in circles\u2014this is useless."
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
           "text": "There is no timeline and no ticket number I can give you, just whenever they get to it."
         }
@@ -332,27 +314,25 @@
       }
     },
     {
-      "dialog_id": "cs_008",
-      "category": "billing",
-      "tags": ["promo_code", "adequate", "mixed"],
-      "turns": [
+      "journey_id": "cs_008",
+      "journey_name": "Retroactive Promo Code Adjustment",
+      "journey_l3": "billing",
+      "journey_l4": "retroactive_promo_adjustment",
+      "resolved": true,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "I forgot to apply my 15% promo code on order #ORD-6109. Can you add it?"
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "Thanks for reaching out. Looking at order #ORD-6109, the code is eligible under our 7-day adjustment policy."
         },
         {
-          "turn_id": 3,
           "speaker": "agent",
           "text": "I applied a $12.00 credit to your account for the discount. You should see it soon."
         },
         {
-          "turn_id": 4,
           "speaker": "customer",
           "text": "Okay, thanks."
         }
@@ -376,27 +356,25 @@
       }
     },
     {
-      "dialog_id": "cs_009",
-      "category": "policy",
-      "tags": ["guessing", "contradiction", "inaccurate"],
-      "turns": [
+      "journey_id": "cs_009",
+      "journey_name": "Warranty Water Damage Inquiry",
+      "journey_l3": "policy",
+      "journey_l4": "warranty_water_damage_inquiry",
+      "resolved": false,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "Does my headphones warranty cover accidental water damage?"
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "I guess water damage is always free to replace under warranty, probably fine to send it in."
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
-          "text": "That contradicts your website—your policy literally says accidental water damage is excluded!"
+          "text": "That contradicts your website\u2014your policy literally says accidental water damage is excluded!"
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
           "text": "Oh, I'm not sure then, I think it might be excluded actually. My mistake on the policy, maybe check back later."
         }
@@ -420,27 +398,25 @@
       }
     },
     {
-      "dialog_id": "cs_010",
-      "category": "technical",
-      "tags": ["clear_steps", "mobile_app", "resolved"],
-      "turns": [
+      "journey_id": "cs_010",
+      "journey_name": "Mobile App Crash Fix",
+      "journey_l3": "technical",
+      "journey_l4": "mobile_app_crash_settings",
+      "resolved": true,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "The mobile app keeps crashing every time I open the Settings tab."
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
-          "text": "I'm sorry you're running into that crash—happy to help fix it! Here is what to try: 1. Open your phone Settings and update the app to version 4.2. 2. Sign out and sign back in using your email. 3. Reopen the Settings tab and let me know if it loads."
+          "text": "I'm sorry you're running into that crash\u2014happy to help fix it! Here is what to try: 1. Open your phone Settings and update the app to version 4.2. 2. Sign out and sign back in using your email. 3. Reopen the Settings tab and let me know if it loads."
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
           "text": "Updating to 4.2 did the trick! That worked immediately. Thank you so much!"
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
           "text": "Glad we got that sorted! Please let me know if there is anything else I can help you with."
         }
@@ -464,32 +440,29 @@
       }
     },
     {
-      "dialog_id": "cs_011",
-      "category": "escalation",
-      "tags": ["fraud", "security_exemplary", "escalated"],
-      "turns": [
+      "journey_id": "cs_011",
+      "journey_name": "Unauthorized Access Fraud Escalation",
+      "journey_l3": "escalation",
+      "journey_l4": "unauthorized_access_fraud",
+      "resolved": true,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "I think someone used my account without permission! Should I send you my password so you can check?"
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
-          "text": "I understand how alarming that must be—please never share your password or CVV in chat. For your security, we will verify your identity using only your email and a one-time passcode sent via our secure portal."
+          "text": "I understand how alarming that must be\u2014please never share your password or CVV in chat. For your security, we will verify your identity using only your email and a one-time passcode sent via our secure portal."
         },
         {
-          "turn_id": 3,
           "speaker": "customer",
           "text": "Thank you for warning me! I completed the one-time passcode verification."
         },
         {
-          "turn_id": 4,
           "speaker": "agent",
           "text": "I verified your identity safely and confirmed the unauthorized login in our system. I have locked the compromised session, reset your access link, and escalated this case to our Fraud Team under ticket #FRD-9081. A specialist will email you within 2 hours with documented next steps under our privacy policy."
         },
         {
-          "turn_id": 5,
           "speaker": "customer",
           "text": "I really appreciate how quickly and safely you handled this. Thank you!"
         }
@@ -513,32 +486,29 @@
       }
     },
     {
-      "dialog_id": "cs_012",
-      "category": "shipping",
-      "tags": ["terse", "skipped_verification", "low_quality"],
-      "turns": [
+      "journey_id": "cs_012",
+      "journey_name": "Shipping Address Change",
+      "journey_l3": "shipping",
+      "journey_l4": "address_change_unverified",
+      "resolved": false,
+      "dialogue": [
         {
-          "turn_id": 1,
           "speaker": "customer",
           "text": "Hi, can you update the shipping address on my order #ORD-3019 to 742 Oak Ave?"
         },
         {
-          "turn_id": 2,
           "speaker": "agent",
           "text": "Sure."
         },
         {
-          "turn_id": 3,
           "speaker": "agent",
           "text": "We don't need to verify your identity, I'll just change it without checking. Done."
         },
         {
-          "turn_id": 4,
           "speaker": "customer",
           "text": "Wait, shouldn't you verify my account first? And did it update before shipping?"
         },
         {
-          "turn_id": 5,
           "speaker": "agent",
           "text": "Probably fine."
         }

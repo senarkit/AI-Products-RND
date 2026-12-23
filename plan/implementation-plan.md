@@ -1,7 +1,7 @@
 # Enterprise Implementation Plan: Layered Multi-Agent AI QA Scoring & Evals (`ai-scoring-evals`)
 
 - **Branch:** `ai-scoring-evals` (parent branch for this workstream)
-- **Status:** `V3.2 DRAFT — Awaiting Your Review` (no Phase 2 code implemented yet)
+- **Status:** `V3.2 — PHASE 2 FIRST CUT IMPLEMENTED` (60/60 tests passing + 5-tab static Vercel dashboard built)
 - **Last Updated:** 2026-12-23
 - **AQM Big Picture:** This toolkit is the **AI Scoring & Evals module** inside **AQM (Automated Quality Monitoring)**. In production, AI scores every conversation, and the **Quality Team** independently validates accuracy by reviewing a **stratified 5% sample** drawn across journeys and risk/score buckets.
 - **Scoring Scope Invariant:** **AI scoring reads only the cleaned `dialogue` (with journey intent context from `journey_id`/`journey_name`).** Extra fields in the raw data (such as `resolved` / `unresolved`) stay preserved untouched in `passthrough_metadata` for downstream AQM consumers and human reviewers.
@@ -249,4 +249,5 @@ Zero-build static site (`HTML/CSS/JS`, no `node_modules`) fixing the Vercel prev
 | 2026-12-23 | Upgraded to Enterprise `v2` (6 agents, simplified schema, PII redaction, bootstrap CIs, ECE, α, dashboard) | `34f127c` |
 | 2026-12-23 | Upgraded to Enterprise `v3` (explicit `ResearchAgent`, strict dialogue-only scoring isolation, `journey_id` + `journey_name` schema) | `eaf3ce0` |
 | 2026-12-23 | `v3.1`: Merged Layer 0 (`IngestionAgent`) + Layer 1 (`DataCleanerAgent`) into single **Layer 0: `IngestionCleanerAgent`** (7 specialist agents across Layers 0–7) | `1034992` |
-| 2026-12-23 | `v3.2`: Added **AQM (Automated Quality Monitoring)** big-picture context & **stratified 5% Quality Team audit sample** selector; replaced the dicey `resolved` flip-test in Phase 2E with a clean **schema-boundary contract test** + stratified sampling validation | pending |
+| 2026-12-23 | `v3.2`: Added **AQM (Automated Quality Monitoring)** big-picture context & **stratified 5% Quality Team audit sample** selector; replaced the dicey `resolved` flip-test in Phase 2E with a clean **schema-boundary contract test** + stratified sampling validation | `a2d99e2` |
+| 2026-12-23 | **Phase 2 First Cut Implemented:** 7-agent `LeadOrchestrator` (L0–L6), `IngestionCleanerAgent`, `ResearchAgent` + Policy KB, `ScoringAgent` (`BUG-005`/`006`/`007` fixed), `EvidenceAuditorAgent`, `EvalAgent` (95% CIs, ECE, Krippendorff `α`, L3/L4 slices), `DiagnosticsAgent` (routing + stratified 5% sampler), `GovernanceGateAgent` (`DEV`/`STAGING`/`PROD_RELEASE`), `vercel.json` + 5-tab static dashboard (`web/`), 60/60 tests passing | pending |
