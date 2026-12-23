@@ -8,6 +8,13 @@ A zero-dependency Python toolkit for scoring **human–agent customer support di
 
 > **Living Docs:** See [`plan/`](plan/README.md) for the current [implementation plan](plan/implementation-plan.md), [bug & gap log](plan/bugs.md), and [project learnings](plan/learnings.md).
 
+### Live Dashboard (Vercel Preview)
+
+- **All `ai-scoring-evals` Deployments:** https://vercel.com/senarkit-2234s-projects/ai-products-rnd
+- **Latest Preview (`6d26721`):** https://ai-products-1ni31u8gp-senarkit-2234s-projects.vercel.app
+
+*(Vercel creates a unique preview URL on every push to `ai-scoring-evals`; use the Vercel project link above to open the newest build if a newer commit was pushed.)*
+
 ### Features
 
 1. **Pluggable Scoring Backends**

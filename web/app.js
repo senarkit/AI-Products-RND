@@ -745,15 +745,38 @@
                 </tr>
               </thead>
               <tbody>
-                ${filteredChecks.length ? filteredChecks.map((c) => `
-                  <tr class="clickable-row" data-gate-name="${esc(c.name)}" title="Click to jump to related view">
-                    <td><code>${esc(c.name)}</code></td>
+                ${(() => {
+                  const GATE_TOOLTIPS = {
+                    overall_mae: ["Overall MAE (Mean Absolute Error)", "Average absolute point gap between AI overall scores and Human QA overall scores on the 1–5 scale.", "Lower is better · 0.00 = exact match · ≤ 0.45 is production-grade."],
+                    overall_qwk: ["Overall QWK (Quadratic Weighted Kappa)", "Measures how closely AI agrees with human ratings beyond random chance, penalizing larger misses quadratically.", "Higher is better · 1.00 = exact agreement · ≥ 0.85 is enterprise-grade."],
+                    overall_pearson: ["Overall Pearson r", "Linear correlation tracking whether AI scores rise and fall proportionally with Human QA scores.", "Range −1 to +1 · ≥ 0.85 means strong linear tracking."],
+                    krippendorff_alpha: ["Krippendorff's α (Alpha)", "Industry-standard inter-rater reliability metric verifying agreement across ordinal 1–5 scores.", "Higher is better · ≥ 0.80 = strong reliability across raters."],
+                    ece: ["ECE (Expected Calibration Error)", "Average gap between AI predicted score level and actual human average across rating bins 1–5.", "Lower is better · ≤ 0.08 means score values are well-calibrated."],
+                    severe_error_rate: ["Severe Error Rate (|AI − Human| ≥ 2)", "Percentage of conversations where AI missed the human overall score by 2 or more full points.", "Lower is better · Target is 0% (no major scoring misses)."],
+                    false_pass_rate: ["False Pass Rate", "Among conversations that Human QA failed (< 3.5), the % that AI mistakenly marked as passing (≥ 3.5).", "Lower is better · Critical safety guardrail against letting bad calls slip through."],
+                    compliance_critical_recall: ["Compliance Critical-Fail Recall", "Among conversations where humans gave Compliance ≤ 2 (PII leak, skipped verification, unsafe advice), the % AI successfully caught.", "Higher is better · Production requires 100% (1.00) recall."],
+                    empathy_critical_recall: ["Empathy Critical-Fail Recall", "Among conversations where humans gave Empathy ≤ 2 (rude, dismissive, or cold tone), the % AI successfully flagged.", "Higher is better · Target ≥ 90% in production."],
+                    grounding_score: ["Evidence Grounding Score", "Measures whether AI backs up every dimension score with real verbatim quotes copied from the cleaned dialogue.", "Higher is better · 1.00 = every quote verified verbatim with full citation coverage."],
+                    hallucinated_quotes: ["Hallucinated Quotes", "Count of cited evidence quotes that could not be found in the cleaned conversation transcript.", "Lower is better · Must be 0 in every tier (hard blocker)."],
+                    rubric_coverage_score: ["Rubric Coverage Score", "Checks that all 5 QA dimensions are scored, written rationales are substantive, and rubric criteria are referenced.", "Higher is better · ≥ 0.95 ensures complete, auditable QA feedback."],
+                    consistency_score: ["Internal Consistency Score", "Verifies that rationale tone (positive/negative) matches numeric 1–5 scores AND that overall weighted math checks out.", "Higher is better · Flags contradictions between words and numbers."],
+                    judge_score: ["Judge Rubric Mean (1–5)", "Independent meta-evaluator score rating rationale Grounding, Specificity, Rubric Alignment, Actionability, and Calibration.", "Higher is better · ≥ 4.0/5 indicates clear, coaching-ready explanations."],
+                    human_alignment_f1: ["Human–AI Rationale Alignment F1", "Word/concept overlap between AI rationales (+ cited quotes) and Human QA reference rationales.", "Higher is better · Free-form LLMs typically score higher than rule templates."],
+                    min_dialogs: ["Minimum Evaluated Dialogs (n)", "Checks whether enough human-labeled conversations were evaluated to make release metrics statistically reliable.", "Small samples (n < 20) widen confidence intervals — aim for n ≥ 100 in prod."],
+                    escalation_rate: ["Human QA Escalation Rate", "Percentage of conversations routed to ESCALATE_HUMAN_QA instead of AUTO_APPROVE.", "Lower keeps ops workload manageable while preserving safety catches."],
+                  };
+                  return filteredChecks.length ? filteredChecks.map((c) => {
+                    const tt = GATE_TOOLTIPS[c.name] || [titleCase(c.name), `Custom quality gate enforcing ${c.name} ${c.operator} ${c.threshold}.`, "Click row to inspect related quality metrics."];
+                    return `
+                  <tr class="clickable-row" data-gate-name="${esc(c.name)}" title="Click row to jump to related view">
+                    <td><code>${esc(c.name)}</code> ${helpBtn(tt[0], tt[1], tt[2])}</td>
                     <td><span class="pill ${c.severity === "blocker" ? "pill-red" : "pill-amber"}">${esc(titleCase(c.severity || "blocker"))}</span></td>
                     <td class="mono">${esc(c.operator)} ${esc(c.threshold)}</td>
                     <td class="num"><strong>${typeof c.actual === "number" ? fmtNum(c.actual, 4) : esc(c.actual)}</strong></td>
                     <td><span class="pill ${c.passed ? "pill-green" : c.severity === "blocker" ? "pill-red" : "pill-amber"}">${c.passed ? "PASS" : c.severity === "blocker" ? "BLOCK" : "WARN"}</span></td>
-                  </tr>
-                `).join("") : `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px;">No gates match this filter.</td></tr>`}
+                  </tr>`;
+                  }).join("") : `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px;">No gates match this filter.</td></tr>`;
+                })()}
               </tbody>
             </table>
           </div>
