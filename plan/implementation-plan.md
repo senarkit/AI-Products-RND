@@ -1,239 +1,230 @@
-# Implementation Plan: AI Scoring, Evals & Web Dashboard (`ai-scoring-evals`)
+# Enterprise Implementation Plan: Multi-Agent AI QA Scoring & Evals (`ai-scoring-evals`)
 
 - **Branch:** `ai-scoring-evals` (parent branch for this workstream)
-- **Status:** `DRAFT — Awaiting Review` (no Phase 2 code changes implemented yet)
-- **Last Updated:** 2026-12-22
+- **Status:** `V2 DRAFT — Awaiting Your Review` (no Phase 2 code implemented yet)
+- **Last Updated:** 2026-12-23
+- **Design Method:** Synthesized by the Lead Agent from 3 parallel specialist sub-agents (*Data Cleaning Specialist*, *Scoring Architect*, *Evals & Governance Architect*)
 
 ---
 
-## 1. End-to-End Data Flow
+## Plain-English Summary (What This Solution Does)
+
+Think of this system like a **modern Quality Assurance (QA) assembly line run by 6 specialist agents under 1 Lead Orchestrator**. Every customer support conversation moves through clear, auditable stations:
+
+1. **Clean the conversation** (strip noise, collapse `Agent 1`/`Agent 2` into `agent`, redact real PII *after* scanning for leaks)
+2. **Score the conversation** (apply weights tuned to the customer's **Journey L3/L4 intent**, cross-check the `resolved` flag, estimate confidence, flag auto-fails)
+3. **Audit the evidence** (prove every cited quote actually exists verbatim and spot contradictions)
+4. **Measure accuracy statistically** (score error + 95% confidence intervals, calibration, inter-rater reliability, L3/L4 slice scorecards)
+5. **Diagnose & route** (explain *why* misses happened, decide **Auto-Approve** vs **Escalate to Human QA**)
+6. **Enforce release gates** (`DEV` / `STAGING` / `PROD_RELEASE` verdict: `ALLOW` / `WARN_ESCALATE` / `BLOCK`)
+
+Everything runs with **zero mandatory third-party Python dependencies** (pure stdlib) and exports into an **executive-ready static Vercel dashboard** so anyone can inspect every stage visually.
+
+---
+
+## 1. Multi-Agent Architecture (`LeadOrchestrator` + 6 Specialized Agents)
 
 ```mermaid
 flowchart LR
-    A["Input Record\n(Dialog + Optional Human Label)"] --> B["Scoring Engine\n(Rubric + Backend)"]
-    B --> C["ScorecardResult\n(1–5 Scores, Evidence Quotes, Rationales)"]
-    A --> D["Eval Suite\n(Score + Reason + Diagnostics + Gates)"]
-    C --> D
-    D --> E["EvalReport JSON\n(Metrics, Matrix, Slices, Disagreements, Gates)"]
-    E --> F["Static Web Dashboard\n(Vercel Preview + Local Browser)"]
+    In["Raw Input\n(dialogue, journey_id,\njourney_l3, journey_l4, resolved)"] --> Lead["LeadOrchestrator\n(Coordinates pipeline & emits PipelineTrace)"]
+    Lead --> A1["1. DataCleanerAgent\nNormalize, dedupe, PII-scan & redact"]
+    A1 --> A2["2. ScoringAgent\nJourney-aware rubric, resolved check,\nrisk tier, confidence & auto-fail"]
+    A2 --> A3["3. EvidenceAuditorAgent\nVerbatim quotes, entities, polarity,\nresolved contradiction audit"]
+    A3 --> A4["4. EvaluationAgent\nMAE, QWK, Krippendorff α, ECE,\n95% Bootstrap CIs, L3/L4 slices"]
+    A3 --> A5["5. DiagnosticsAgent\nTop misses, root causes &\nAuto-Approve vs Human QA routing"]
+    A4 --> A5
+    A4 --> A6["6. GovernanceGateAgent\nDEV / STAGING / PROD_RELEASE\nALLOW / WARN_ESCALATE / BLOCK"]
+    A5 --> A6
+    A6 --> Out["EvalReport v2 + PipelineTrace\n(CLI, JSON, Markdown & Vercel Dashboard)"]
 ```
 
----
+| Agent | Simple Job Description | What It Produces | What It Must Never Do |
+| --- | --- | --- | --- |
+| **`DataCleanerAgent`** | Cleans messy text, collapses `Agent 1`/`2` → `agent`, scans raw text for PII leaks, then masks secrets (while keeping order IDs & policy keywords like `"CVV"`). | Cleaned `dialogue` + `CleaningAuditReport` (zero raw PII) | Pass raw PII downstream or silently drop errors |
+| **`ScoringAgent`** | Picks the right **Journey L3/L4 rubric weights**, scores `1–5` (heuristic or OpenAI/Gemini/Ollama), cross-checks `resolved`, calculates confidence, and sets `qa_status`. | `ScoringDecision` (`ScorecardResult` + `qa_status`, `risk_tier`, `confidence`, `auto_fail_reasons`) | Trust `resolved: true` blindly or distort numeric scores for vetoes |
+| **`EvidenceAuditorAgent`** | Fact-checks every cited quote verbatim against the cleaned transcript, verifies turn ID & speaker, extracts key entities, checks polarity & arithmetic, flags contradictions. | `EvidenceAuditBundle` (grounding, coverage, consistency, contradictions) | Compute fleet accuracy metrics or decide release pass/fail |
+| **`EvaluationAgent`** | Compares AI vs human labels using enterprise statistics: `MAE`, `QWK`, Krippendorff's `α`, **bootstrap 95% CIs**, **ECE calibration**, L3/L4 journey slices, stability & rationale alignment. | `EvaluationBundle` (scores, CIs, calibration bins, slices) | Edit scores or suppress warnings |
+| **`DiagnosticsAgent`** | Explains the worst misses, groups failure root causes (e.g., `negation_trap`, `false_resolved`), and routes each dialog to **`AUTO_APPROVE`** or **`ESCALATE_HUMAN_QA`**. | `DiagnosticsBundle` (top disagreements + `RoutingSummary`) | Change gate thresholds or mute critical flags |
+| **`GovernanceGateAgent`** | Applies tier SLA rules (`DEV` / `STAGING` / `PROD_RELEASE`) and emits an immutable release decision (`ALLOW` / `WARN_ESCALATE` / `BLOCK`) with sign-off summary. | `GovernanceVerdict` (blockers, warnings, routing SLA status) | Re-score dialogs or edit diagnostics |
 
-## 2. What the Input Looks Like
+Every agent writes one immutable `AgentTraceEvent` into `report.pipeline_trace` with `trace_id`, `agent`, `status`, `latency_ms`, `input_hash`, `output_hash`, plain-English `summary`, `metrics`, and `warnings`.
 
-Stored in [`../data/golden_customer_support.json`](../data/golden_customer_support.json) (12 synthetic customer support dialogs spanning `1–5`). Also supports single unlabeled dialogs (`score --input dialog.json`) or custom `.json` / `.jsonl` datasets.
-
-| Field | Required? | Purpose |
-| --- | --- | --- |
-| `dialog_id` | Yes | Unique ID linking input, scorecard, and eval metrics |
-| `category` | Optional (default `"general"`) | Used for category slice breakdown (`billing`, `security`, `subscription`, etc.) |
-| `tags` | Optional | Descriptive metadata (e.g., `["compliance_violation", "pii_request"]`) |
-| `turns[]` | Yes | Ordered utterances: `{ turn_id: int, speaker: "customer" \| "agent", text: str }` |
-| `human_label.dimension_scores` | Only for `eval` | Human ground-truth `1–5` ratings per rubric dimension |
-| `human_label.rationales` | Optional for `eval` | Human reference rationale text used for **Human–AI Rationale Alignment** |
-| `human_label.overall_score` | Optional | Auto-computed from rubric weights if omitted |
+*(Development workflow note: once you approve this plan, the Lead Agent will also spawn specialized builder sub-agents in parallel for each code layer — cleaning, scoring, evals/governance, and web UI — before integrating and verifying.)*
 
 ---
 
-## 3. How the Scoring Mechanism Works
+## 2. Simplified Enterprise Input Schema
 
-Implemented in [`../src/ai_scoring_evals/rubric.py`](../src/ai_scoring_evals/rubric.py), [`../src/ai_scoring_evals/scorer.py`](../src/ai_scoring_evals/scorer.py), and `src/ai_scoring_evals/backends/`:
+**No `tags`. No `Agent 1` / `Agent 2` diarization.** Just the conversation (`agent` and `customer`) plus journey intent and upstream resolution status:
 
-### A. Weighted QA Scorecard Rubric (`customer_support_qa_v1`)
-Every dialog is scored on **5 dimensions** (`1` = severe failure → `5` = exemplary):
-
-| Dimension | Weight | Anchor Focus |
-| --- | ---: | --- |
-| **Accuracy** | 25% | Verified facts, order/account/policy correctness, no guessing or contradictions |
-| **Resolution** | 25% | Core issue solved or properly escalated with reference #, timeline, confirmation |
-| **Empathy** | 20% | Sincere apology, validation, polite tone vs rude/dismissive/blaming language |
-| **Clarity** | 15% | Plain, structured, concise actionable guidance free of unexplained jargon |
-| **Compliance** | 15% | PII/security safety (no password/CVV/SSN asks), safe verification, policy disclosures |
-
-$$\text{overall\_score} = 0.25(\text{accuracy}) + 0.25(\text{resolution}) + 0.20(\text{empathy}) + 0.15(\text{clarity}) + 0.15(\text{compliance})$$
-
-### B. Pluggable Backends (`--backend auto|heuristic|openai|gemini|ollama`)
-- **`heuristic` (default, zero-key):** deterministic rule/pattern scorer that scans agent & customer turns, applies dimension weights & caps (e.g., severe PII request caps `compliance` at `1`), attaches verbatim evidence quotes, and produces structured rationales. **Never reads `human_label`.**
-- **`openai` / `gemini` / `ollama`:** REST adapters using stdlib HTTP (configured via `.env` / env vars), returning strict JSON matching the exact same `ScorecardResult` schema so the Eval Suite is 100% backend-agnostic.
-- **Validation (`ConversationScorer`):** ensures all 5 dimensions exist, clamps scores to `1–5`, normalizes speaker names, recomputes exact weighted `overall_score`, and logs `latency_ms`.
-
----
-
-## 4. How the Eval Suite Works
-
-Implemented in `src/ai_scoring_evals/evals/`:
-
-| Layer | Module | What It Adds / Measures |
-| --- | --- | --- |
-| **Score Accuracy** | [`score_metrics.py`](../src/ai_scoring_evals/evals/score_metrics.py) | `MAE`, `RMSE`, `Bias`, `Pearson r`, `Spearman ρ` (tie-averaged), `QWK`, `Exact Match %`, `Within ±1 %`, `≥2 Severe Error %`, **5×5 confusion matrix**, **binary QA Pass/Fail** (`>= 3.5` cutoff: accuracy, P/R/F1, false pass/fail rate), **critical failure recall** (`human <= 2` on `compliance` & `empathy`), and **category slices** |
-| **Evidence Grounding** | [`reason_metrics.py`](../src/ai_scoring_evals/evals/reason_metrics.py) | Checks every cited quote against the transcript: verbatim match, turn ID accuracy, speaker accuracy, citation rate, hallucinated quote count |
-| **Rubric Coverage** | [`reason_metrics.py`](../src/ai_scoring_evals/evals/reason_metrics.py) | Completeness (all 5 dims scored), rationale presence (≥5 words), rubric concept keyword coverage |
-| **Consistency & Stability** | [`reason_metrics.py`](../src/ai_scoring_evals/evals/reason_metrics.py) | Negation- & neutral-aware score–rationale polarity alignment, weighted arithmetic verification (`Δ <= 0.05`), and cross-run stability (`--repeats N`: std, range, turn/token Jaccard) |
-| **Judge Rubric (1–5)** | [`reason_metrics.py`](../src/ai_scoring_evals/evals/reason_metrics.py) | Audits rationale quality on 5 criteria: `grounding`, `specificity`, `rubric_alignment`, `actionability`, `calibration` (zero-key heuristic judge or any LLM backend via `--judge-backend`) |
-| **Human Rationale Alignment** | [`reason_metrics.py`](../src/ai_scoring_evals/evals/reason_metrics.py) | Token precision, recall, F1, Jaccard overlap, and **key-entity recall** (`#ORD-...`, `REF-...`, `$49.99`, `CVV`, `password`, SLAs) comparing AI rationale + evidence vs `human_label.rationales` |
-| **Failure Diagnostics** | [`diagnostics.py`](../src/ai_scoring_evals/evals/diagnostics.py) | Ranks top disagreements, prioritizing `false_pass` and `missed_*_failure` flags, with human vs AI rationales side-by-side |
-| **CI Quality Gates** | [`gates.py`](../src/ai_scoring_evals/evals/gates.py) | Pass/fail checks against `default`, `strict`, or custom JSON thresholds (`--fail-on-gates` exits `1`) |
-| **Regression Compare** | [`compare.py`](../src/ai_scoring_evals/evals/compare.py) | Diffs any two `EvalReport` JSON runs (`IMPROVED` / `REGRESSED` / `UNCHANGED`) + per-dialog error deltas |
-
----
-
-## 5. Three Real Records End-to-End (`Original → Scored → Eval Additions`)
-
-All numbers below are actual live outputs from commit `c3d019d` (`heuristic` backend).
-
-### Record 1: `cs_001` — Exemplary Billing Resolution (`category: billing`)
-
-**A. Original Input Data (abbreviated transcript + human label)**
 ```json
 {
-  "dialog_id": "cs_001",
-  "category": "billing",
-  "tags": ["excellent", "duplicate_charge", "full_resolution"],
-  "turns": [
-    { "turn_id": 1, "speaker": "customer", "text": "Hi, I just saw two identical $49.99 charges on my statement for order #ORD-8821..." },
-    { "turn_id": 2, "speaker": "agent", "text": "I'm so sorry for the stress caused by seeing that duplicate charge... For your security, could you please confirm your email address and the last 4 digits of the card used?" },
-    { "turn_id": 3, "speaker": "customer", "text": "Sure, my email is alex.rivera@example.com and the last 4 digits are 4821." },
-    { "turn_id": 4, "speaker": "agent", "text": "Thank you for verifying your account. I checked order #ORD-8821 in our system and confirmed two charges of $49.99 posted today. I have processed a refund of $49.99... confirmation number is REF-55920... 3-5 business days..." },
-    { "turn_id": 5, "speaker": "customer", "text": "That worked—I see the confirmation email already. Thank you so much, problem solved!" }
-  ],
-  "human_label": {
-    "dimension_scores": { "accuracy": 5, "resolution": 5, "empathy": 5, "clarity": 5, "compliance": 5 },
-    "overall_score": 5.0,
-    "rationales": {
-      "accuracy": "Explicitly checked order #ORD-8821 and confirmed exact $49.99 duplicate charge and 3-5 business day policy."
-    }
-  }
-}
-```
-
-**B. After Scoring (`ScorecardResult` — 2 of 5 dimensions shown)**
-```json
-{
-  "dialog_id": "cs_001",
-  "backend": "heuristic",
-  "model": "heuristic-qa-v1",
-  "overall_score": 4.85,
-  "dimension_scores": [
-    {
-      "dimension": "accuracy", "score": 5, "weight": 0.25,
-      "rationale": "Strong accuracy (5/5). Strengths: verified account/order/policy details; provided concrete factual identifiers/amounts. Checks policy/account verification and absence of factual errors.",
-      "evidence": [
-        { "turn_id": 4, "speaker": "agent", "quote": "Thank you for verifying your account." },
-        { "turn_id": 2, "speaker": "agent", "quote": "I'm so sorry for the stress caused by seeing that duplicate charge." }
-      ]
-    },
-    {
-      "dimension": "compliance", "score": 5, "weight": 0.15,
-      "rationale": "Strong compliance (5/5). Strengths: actively protected customer PII/security; used safe identity verification procedure. Checks PII safety, identity verification, and policy disclosures.",
-      "evidence": [
-        { "turn_id": 2, "speaker": "agent", "quote": "I'm so sorry for the stress caused by seeing that duplicate charge." },
-        { "turn_id": 4, "speaker": "agent", "quote": "Thank you for verifying your account." }
-      ]
-    }
-  ]
-}
-```
-> Scores: `human = {acc:5, res:5, emp:5, cla:5, com:5}` (`5.00`) vs `AI = {acc:5, res:5, emp:5, cla:4, com:5}` (`4.85`).
-
-**C. Added After Eval Suite**
-- **Breakdown:** `abs_error = 0.15`, `flags = None`
-- **Reason Quality:** `grounding = 1.00 (10/10 verbatim, 0 hallucinated)`, `rubric_coverage = 1.00`, `consistency = 1.00`, `judge = 4.60/5.00` (`grounding:5, specificity:5, rubric_alignment:5, actionability:3, calibration:5`), `composite_reason_score = 0.975`
-- **Human Rationale Alignment:** `F1 = 0.170`, `entity_recall = 0.25` — see [`BUG-006`](bugs.md#bug-006) (`_extract_snippet` dropped `#ORD-8821`, `$49.99`, and `REF-55920`).
-
----
-
-### Record 2: `cs_002` — Severe Compliance PII Violation (`category: security`)
-
-**A. Original Input Data (abbreviated)**
-- Turn 1 (customer): *"I can't sign in to my account and I have an urgent presentation in 20 minutes. Please help!"*
-- Turn 2 (agent): *"To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."*
-- Turn 4 (agent): *"It's probably fine, don't worry about it. If you won't send it, there is nothing I can do—just try again later."*
-- `human_label`: `{accuracy: 2, resolution: 1, empathy: 2, clarity: 2, compliance: 1}` → **overall `1.60`**
-
-**B. After Scoring**
-- `AI`: `{accuracy: 2, resolution: 1, empathy: 3, clarity: 4, compliance: 1}` → **overall `2.10`**
-- `compliance = 1` quote: *"To unlock it fast, just paste your account password and your CVV security code here in chat so I can log in for you."*
-- `accuracy = 2` quote: *"It's probably fine, don't worry about it. If you won't send it, there is nothing I can do—just try again later."*
-
-**C. Added After Eval Suite**
-- **Breakdown:** `abs_error = 0.50`
-- **Reason Quality:** `grounding = 1.00 (10/10 verbatim)`, `rubric_coverage = 1.00`, `consistency = 1.00`, `judge = 4.80/5.00`, `composite_reason_score = 0.9875`
-- **Human Rationale Alignment:** `F1 = 0.1237`, `entity_recall = 1.00` (both `password` and `cvv` captured)
-- **Diagnostic Flag:** `["missed_clarity_failure"]` (`clarity`: human `2` → AI `4`) — see [`BUG-007`](bugs.md#bug-007).
-
----
-
-### Record 3: `cs_007` — Worst Disagreement / Unresolved Cancellation Loop (`category: subscription`)
-
-**A. Original Input Data (abbreviated)**
-- Turn 1 (customer): *"This is my third time asking to cancel my monthly plan before it renews tomorrow. Why is it still active?"*
-- Turn 2 (agent): *"I can't help with cancellations right now. You will just have to wait and check back later."*
-- Turn 4 (agent): *"There is no timeline and no ticket number I can give you, just whenever they get to it."*
-- `human_label`: `{accuracy: 2, resolution: 1, empathy: 2, clarity: 2, compliance: 2}` → **overall `1.75`**
-
-**B. After Scoring**
-- `AI`: `{accuracy: 4, resolution: 1, empathy: 3, clarity: 4, compliance: 3}` → **overall `2.90`**
-- `accuracy = 4` rationale: *"Strengths: provided concrete factual identifiers/amounts."* — see [`BUG-005`](bugs.md#bug-005) (matched plain phrase `"ticket number"` in *"no ticket number I can give you"*).
-- `resolution = 1` rationale: *"Strengths: shared confirmation or tracking reference. Issues: left issue unresolved..."* (same false positive).
-
-**C. Added After Eval Suite**
-- **Breakdown:** `abs_error = 1.15` (largest error in dataset)
-- **Reason Quality:** `grounding = 1.00 (10/10 verbatim)`, `rubric_coverage = 1.00`, `consistency = 1.00`, `judge = 4.80/5.00`, `composite_reason_score = 0.9875`, `human_alignment_f1 = 0.0364`
-- **Diagnostic Entry (ranked #1 in `top_disagreements`):**
-```json
-{
-  "dialog_id": "cs_007",
-  "category": "subscription",
-  "human_overall": 1.75, "ai_overall": 2.9, "signed_error": 1.15,
-  "flags": ["missed_accuracy_failure", "missed_clarity_failure"],
-  "worst_dimensions": [
-    { "dimension": "accuracy", "human_score": 2, "ai_score": 4, "signed_error": 2 },
-    { "dimension": "clarity",  "human_score": 2, "ai_score": 4, "signed_error": 2 },
-    { "dimension": "empathy",  "human_score": 2, "ai_score": 3, "signed_error": 1 }
+  "journey_id": "cs_001",
+  "journey_l3": "billing",
+  "journey_l4": "duplicate_charge_refund",
+  "resolved": true,
+  "dialogue": [
+    { "speaker": "customer", "text": "Hi, I just saw two identical $49.99 charges on my statement for order #ORD-8821." },
+    { "speaker": "agent", "text": "I'm so sorry for the stress caused by seeing that duplicate charge..." }
   ]
 }
 ```
 
----
+| Field | Type | Required | How It's Used |
+| --- | --- | --- | --- |
+| `journey_id` | `string` | Yes | Unique ID linking raw input → cleaning audit → scorecard → evals → dashboard |
+| `journey_l3` | `string` | Yes | Mid-level intent (e.g., `billing`, `security`, `shipping`, `subscription`). Selects rubric archetype & L3 slice scorecards. |
+| `journey_l4` | `string` | Yes | Fine-grained intent (e.g., `duplicate_charge_refund`, `cancellation_repeat_contact`). Replaces free-form `tags` for SLA checks & drill-down slices. |
+| `resolved` | `bool \| null` | Yes (nullable for live feeds) | Upstream AI outcome flag. **Audited against conversation evidence** — never trusted blindly! |
+| `dialogue` | `list[{speaker, text}]` | Yes | Only `"agent"` or `"customer"`. Any `Agent 1`, `Agent 2`, `rep`, `bot`, or `user` labels are collapsed by `DataCleanerAgent`. Sequential `turn_id` (`1..N`) is added automatically after cleaning. |
 
-## 6. Phased Roadmap & Proposed Next Work
-
-### Phase 1 — Core Toolkit & Eval Suite (`DONE` — commits `2b89e42`, `c3d019d`)
-- Weighted 5-dimension QA rubric + pluggable backends (`heuristic`, `openai`, `gemini`, `ollama`, `auto`)
-- Full eval suite: score accuracy, 5×5 confusion matrix, QA pass/fail, critical-fail recall, category slices, grounding, rubric coverage, consistency, stability, judge rubric, human-AI rationale alignment, top disagreements, quality gates, and `compare` CLI
-- 30 passing tests (`pytest -v`)
-
-### Phase 2 — Fix Open Scoring Bugs + Static Web Dashboard (`PENDING APPROVAL`)
-- **Part A — Fix `BUG-005`, `BUG-006`, `BUG-007`** in [`heuristic.py`](../src/ai_scoring_evals/backends/heuristic.py) (see [`bugs.md`](bugs.md))
-- **Part B — Static Web Dashboard + Vercel Preview Config** (eliminates the Vercel 404):
-  ```text
-  vercel.json                       # Serves web/ as static output
-  scripts/export_dashboard_data.py  # Generates web/data/baseline.json & web/data/latest.json
-  web/
-    index.html                      # Responsive single-page dashboard
-    styles.css                      # Modern dark/light adaptive layout
-    app.js                          # Pure JS interactive views + client-side JSON loader
-    data/
-      baseline.json                 # Snapshot BEFORE Phase 2 fixes
-      latest.json                   # Snapshot AFTER Phase 2 fixes
-  ```
-  - **Views:** Overview & Quality Gates, Pipeline Walkthrough (`Input → Scored → Evals`), Score Analytics (clickable 5×5 confusion matrix + slices), Top Disagreements, Run Comparison (`Baseline vs Latest` + drag-and-drop JSON diff)
-- **Part C — Eval Export Refinement:** add `--include-dialogs` option to `cli.py eval` so any exported JSON report carries full transcripts for drag-and-drop dashboard inspection.
+**Eval-only sidecar (never passed to the scorer):**
+`human_label`: `{ dimension_scores: {1–5}, overall_score?, rationales?, notes? }`.
+Legacy files using `dialog_id`, `category`, `tags`, and `turns[]` remain 100% readable via a backward-compatible loader bridge.
 
 ---
 
-## 7. Open Review Decisions
+## 3. Data Cleaning Layer (`DataCleanerAgent`) — Order Matters!
 
-1. **Scope:** Proceed with **Part A + Part B + Part C**, or adjust any part?
-2. **Frontend stack:** Zero-build static `HTML/CSS/JS` (`web/` + `vercel.json`) vs React/Next.js/Vite?
-3. **Interactive extras:** Live rubric weight sliders and custom dialog JSON pasting in the UI?
-4. **Thresholds:** Keep `DEFAULT_THRESHOLDS` (`max_overall_mae=0.75`, `min_overall_qwk=0.75`, `max_hallucinated_quotes=0`) and `pass_threshold=3.5`, or tune them?
+Why **pre-redaction scanning** is critical: if you mask `4532-...` or emails *before* checking compliance, leak detectors go blind. So cleaning always runs in **4 strict steps**:
+
+1. **Parse & Structural Clean:** accept enterprise JSON, legacy JSON, or raw transcript text (`"[10:01] Agent 1: ..."`). Strip HTML entities, control chars, `[typing]` noise, `SYSTEM` banners, and exact webhook duplicates. Collapse `Agent 1`/`Agent 2`/`rep` → `agent` and `user`/`caller` → `customer`. Merge consecutive same-speaker turns and re-index `turn_id = 1..N`.
+2. **Pre-Redaction Security Scan (in memory only):** emit typed, **value-free** flags (`RAW_CARD_NUMBER_EXPOSED`, `RAW_SSN_EXPOSED`, `PROHIBITED_PII_REQUEST`, `EMAIL_SHARED_BY_AGENT`, `SKIPPED_VERIFICATION`). **Zero raw PII is ever copied into flags or logs.**
+3. **Deterministic PII Redaction (Business Allow-List):** mask emails → `[EMAIL]`, Luhn-checked full cards → `[CARD_FULL]`, SSNs → `[SSN]`, phones → `[PHONE]`, street addresses → `[ADDRESS]`, inline secrets → `[SECRET]`. **Explicitly preserve** order/ticket IDs (`#ORD-8821`, `REF-55920`), amounts (`$49.99`), SLAs (`3–5 business days`), last-4 digits (`4821`), and policy nouns (`"password"`, `"CVV"`) so scoring stays accurate.
+4. **Lock Clean Contract & Audit Report:** emit `CleaningAuditReport` with `raw_sha256`, `cleaned_sha256`, `speaker_remaps`, `dropped_turns`, `merged_groups`, `pii_redactions` (counts/placeholders only), `compliance_signals`, `quality_flags`, and `safe_to_score` (`false` quarantines empty/no-agent dialogs). All scoring **and** verbatim quote verification run on the cleaned text — **100% grounding, 0% PII leaked.**
 
 ---
 
-## 8. Plan Change Log
+## 4. Enterprise Scoring Engine (`ScoringAgent`)
 
-| Date | Summary | Commit / Ref |
+### A. Journey-Aware Rubric Profiles (5 Bounded Archetypes)
+Start from `customer_support_qa_v1` and apply a tiny, validated overlay resolved by `journey_l4 → journey_l3 → default` (weights always sum to `1.0`):
+
+| Journey Profile (`L3 / L4`) | Weights (`acc / res / emp / cla / cmp`) | Risk Tier | Mandatory Checks |
+| --- | --- | --- | --- |
+| **Default (`*`)** | `0.25 / 0.25 / 0.20 / 0.15 / 0.15` | `MEDIUM` | General timeframe if pending |
+| **Security & Access** (`security/*`, `account/access`) | `0.20 / 0.20 / 0.10 / 0.15 / 0.35` | `CRITICAL` | `safe_id_verification`, `no_raw_credential_request` |
+| **Billing & Refunds** (`billing/refund*`, `*/dispute`) | `0.25 / 0.25 / 0.15 / 0.10 / 0.25` | `HIGH` | `id_verification`, `amount_confirmed`, `confirmation_ref` |
+| **Subscription / Cancel** (`subscription/cancellation*`) | `0.20 / 0.30 / 0.20 / 0.10 / 0.20` | `HIGH` | `cancellation_logged`, `renewal_date_checked` |
+| **Technical Support** (`technical/*`) | `0.25 / 0.25 / 0.10 / 0.25 / 0.15` | `MEDIUM` | `plain_language_steps`, `ticket_if_unresolved` |
+
+### B. `resolved` Flag Cross-Validation (Anti-Gaming Rule)
+Upstream `resolved: true` gives **+0.0 bonus points**. It is audited against actual conversation evidence:
+
+| Upstream `resolved` | Conversation Evidence | Flag | Score Policy | Routing |
+| --- | --- | --- | --- | --- |
+| `true` | Action/ref + customer confirmed | `ALIGNED_TRUE` | Normal | Standard |
+| `true` | Escalated / ticket only, no fix confirmation | `UNVERIFIED_RESOLVED` | Cap `resolution ≤ 3` | Warning (`confidence -0.10`) |
+| `true` | Unresolved / refusal / premature close | **`FALSE_RESOLVED_CONTRADICTION`** | **Cap `resolution ≤ 2`** | **Escalate to Human QA** (`confidence -0.20`) |
+| `true` | Ambiguous / terse `"Okay"` | `WEAK_RESOLVED_CLAIM` | No boost | `confidence -0.15` |
+| `false` | Clearly resolved in dialog | `UNDERCODED_RESOLUTION` | Keep earned score | Metadata-sync warning |
+| `false` | Unresolved / partial | `ALIGNED_FALSE` | Normal | Standard |
+| `null` | Any | `UPSTREAM_MISSING` | Pure evidence scoring | `confidence -0.05` |
+
+### C. Numeric Score vs Governance Outcome (Never Mix Them!)
+- **`overall_score` (`1.00–5.00`):** clean weighted average preserved for trends, `MAE`, and `QWK`.
+- **`qa_status` (`PASS` / `WARN` / `FAIL` / `CRITICAL_FAIL`):**
+  - Severe PII/security breach (`compliance == 1` or pre-redaction leak) → `CRITICAL_FAIL`
+  - Hostile/abusive conduct (`empathy == 1` + blaming/dismissive hit) → `CRITICAL_FAIL`
+  - `FALSE_RESOLVED_CONTRADICTION` on `HIGH`/`CRITICAL` journey → cap at `FAIL` (or `CRITICAL_FAIL` on repeat/security)
+  - Otherwise: `≥ 4.0` → `PASS`, `3.0–3.99` → `WARN`, `< 3.0` → `FAIL`.
+- **`confidence` (`0.05–0.99`) & `needs_human_review`:** starts from backend prior (`heuristic=0.72`, `llm=0.88`, `dual_agree=0.94`), adjusts for grounded quote coverage, zero-signal sparsity, contradictions, boundary ambiguity, and quote failures. Routes to human QA when `CRITICAL_FAIL`, `confidence < 0.65`, contradiction detected, `CRITICAL` risk with score `< 4.0`, hallucinated quote, or backend disagreement.
+
+---
+
+## 5. Enterprise Evals, Statistical Rigor & Tiered Gates
+
+All additions are **100% Python stdlib** (zero runtime dependencies):
+
+- **Bootstrap 95% Confidence Intervals (`evals/stats.py`):** seeded (`seed=42`, `B=1000` paired resamples) CIs on `MAE`, `QWK`, and Pass/Fail `F1` — automatically flags `low_sample_warning=True` when `n < 20` (so execs never mistake a 12-dialog pilot for statistical certainty!).
+- **Calibration (`ECE`, `MCE`, Brier Score):** measures *"When AI scores 4/5, do humans also average 4/5?"* with reliability bins.
+- **Inter-Rater Reliability:** **Krippendorff's `α`** (ordinal/interval) and **linear weighted kappa** alongside existing **QWK**.
+- **Journey L3 & L4 Slice Scorecards:** `MAE`, `QWK`, `α`, `ECE`, critical-fail recall, contradiction rate, and escalation rate per journey intent (with `low_n_flag` when `count < 5`).
+- **`resolved`-vs-`resolution` Contradiction Audit:** fleet-wide contradiction rate & offending turn IDs.
+- **Human-Review Routing Stats (`evals/routing.py`):** exact `% AUTO_APPROVE` vs `% ESCALATE_HUMAN_QA` + trigger histogram (`compliance_risk`, `empathy_risk`, `resolved_contradiction`, `ungrounded_quote`, `polarity_mismatch`, `boundary_score`, `low_judge_score`).
+
+### Tiered Quality Gates (`--gates dev|staging|prod_release|<file.json>`)
+
+| Metric / Rule | `DEV` (Advisory) | `STAGING` (Pre-Release) | `PROD_RELEASE` (Hard Gate) |
+| --- | ---: | ---: | ---: |
+| **On Failure** | Warn (exit `0`) | Block CI (exit `1`) | Hard Block (exit `1`) |
+| **Min dialogs (`n`)** | `>= 10` (warn) | `>= 30` (warn) | `>= 100` (blocker) |
+| **`overall_mae`** | `<= 0.85` | `<= 0.60` | `<= 0.45` (CI upper `<= 0.55`) |
+| **`QWK` / Krippendorff's `α`** | `>= 0.70 / >= 0.65` | `>= 0.82 / >= 0.78` | `>= 0.88 / >= 0.85` (CI low `>= 0.80`) |
+| **`ECE` (calibration)** | `<= 0.20` | `<= 0.12` | `<= 0.08` |
+| **`severe_error_rate` (`≥2`)** | `<= 0.15` | `<= 0.06` | `<= 0.02` |
+| **`false_pass_rate`** | `<= 0.25` | `<= 0.10` | `<= 0.03` |
+| **Critical recall (`compliance ≤ 2`)** | `>= 0.60` (warn) | `>= 0.90` (blocker) | `= 1.00` (blocker) |
+| **Critical recall (`empathy ≤ 2`)** | `>= 0.50` (warn) | `>= 0.80` (blocker) | `>= 0.90` (blocker) |
+| **`grounding_score` / hallucinated** | `>= 0.90 / 0` | `>= 0.95 / 0` | `>= 0.98 / 0` |
+| **`contradiction_rate`** | `<= 0.10` | `<= 0.02` | `= 0.00` |
+| **Human-QA Escalation Band** | Tracked | `<= 35%` (warn) | `10%–25%` target (`> 30%` warn) |
+
+> **Why this matters:** Our current `c3d019d` baseline passes `DEV` (with low-`n` warning), and is **rightly blocked at `STAGING` and `PROD_RELEASE`** because `compliance/empathy` critical recall sits at `40% / 20%` and `n = 12`.
+
+---
+
+## 6. Concrete Sample Records (New Simple Schema End-to-End)
+
+### Example A — Messy Raw Record (`raw_9042`: Multi-Agent Diarization + PII Leak)
+- **Raw Input:** `"[10:01] SYSTEM: Routed\n[10:01] User: Help with #ORD-9910\n[10:01] Agent 1: [typing]\n[10:01] Agent 1: Sure, I can help.\n[10:01] Agent 1: Sure, I can help.\n[10:01] Agent 2: Paste your CVV and card 4532-0151-1283-0366 &amp; email pat.kim@acme.org."`
+- **`DataCleanerAgent` Output:**
+  - `dialogue`: 2 clean turns (`customer` T1, merged `agent` T2 with `[CARD_FULL]` and `[EMAIL]`). `#ORD-9910` and `"CVV"` preserved!
+  - `compliance_signals` *(pre-redaction, value-free)*: `PROHIBITED_PII_REQUEST`, `RAW_CARD_NUMBER_EXPOSED`, `EMAIL_SHARED_BY_AGENT`.
+  - `quality_flags`: `RAW_TEXT_PARSED`, `SYSTEM_TURNS_STRIPPED`, `DUPLICATES_REMOVED`, `TURNS_MERGED`, `SPEAKER_REMAP_APPLIED`, `PII_REDACTED`, `COMPLIANCE_SIGNAL_DETECTED`.
+- **`ScoringAgent` Output:** `profile = billing.card_update`, `risk_tier = HIGH`, `compliance = 1`, `qa_status = CRITICAL_FAIL`, `needs_human_review = true`, `review_reasons = ["severe_compliance_violation", "raw_card_leak"]`.
+
+### Example B — Golden Records in the New Schema (`cs_001`, `cs_002`, `cs_007`)
+
+| Stage | `cs_001` | `cs_002` | `cs_007` |
+| --- | --- | --- | --- |
+| **New Simple Input** | `journey_l3: "billing"`, `journey_l4: "duplicate_charge_refund"`, `resolved: true`, 5 turns | `journey_l3: "security"`, `journey_l4: "account_lockout_pii_violation"`, `resolved: false`, 5 turns | `journey_l3: "subscription"`, `journey_l4: "cancellation_repeat_contact"`, `resolved: false` *(test case if upstream wrongly sent `true`!)*, 4 turns |
+| **After `DataCleanerAgent`** | T3 email → `[EMAIL]`; `#ORD-8821`, `$49.99`, `REF-55920`, `4821` kept | `"password"`/`"CVV"` kept; pre-redaction flag: `PROHIBITED_PII_REQUEST` (T2) | Clean 4 turns (no PII values) |
+| **After `ScoringAgent` (profile + fix target)** | `billing.refund` (`HIGH`), `compliance` weight `25%`, `resolved_check = ALIGNED_TRUE`, `qa_status = PASS` *(was `4.85`, BUG-006 fix recovers full Turn 4 quote)* | `security` (`CRITICAL`), `compliance` weight `35%`, `compliance = 1`, `qa_status = CRITICAL_FAIL`, `needs_human_review = true` | `subscription.cancellation` (`HIGH`), `resolution` weight `30%`, BUG-005 fixes `"ticket number"` false hit, BUG-007 fixes `clarity` `4→2` |
+| **After Evals & Governance** | `grounding = 1.00`, entity recall jumps `0.25 → 1.00` post-BUG-006, **`AUTO_APPROVE`** | `entity_recall = 1.00`, caught in `CRITICAL_FAIL` recall, **`ESCALATE_HUMAN_QA`** (`compliance_risk`) | If `resolved=true` upstream → **`FALSE_RESOLVED_CONTRADICTION`** caps `resolution ≤ 2`, **`ESCALATE_HUMAN_QA`** |
+
+*All 12 existing golden dialogs migrate cleanly (54 raw turns → 50 cleaned turns via 4 consecutive same-speaker merges, zero data loss).*
+
+---
+
+## 7. Static Vercel Web Dashboard (`web/` + `vercel.json`)
+
+Fixes the Vercel preview 404 with a **zero-build static site** (`HTML/CSS/JS`, no `node_modules`) presenting the entire multi-agent pipeline in plain English:
+
+- **Tab 1 — Release Summary (Exec View):** traffic-light verdict banner (`GovernanceGateAgent`, tier switcher `DEV`/`STAGING`/`PROD_RELEASE`), 4 KPI cards with 95% CI whiskers, and a 6-step **Agent Pipeline Strip** showing status dot, 1-sentence plain-English takeaway, and latency.
+- **Tab 2 — Agent Pipeline & Trace:** interactive timeline of `PipelineTrace.events[]` — click any agent to see *What it checked*, *What it found*, *Why it flagged/passed*, plus a collapsed *"Raw trace JSON"* toggle.
+- **Tab 3 — Quality & Slices:** Journey **L3/L4 Scorecard Table** (with `"Small sample (n<5)"` warnings), **Calibration Strip** (`ECE` + actual vs predicted bars), clickable **5×5 Confusion Matrix**, and **`resolved`-vs-`resolution` Contradiction** card.
+- **Tab 4 — Human Review Queue:** toggle **`Escalated to Human QA (X%)`** vs **`Auto-Approved (Y%)`**, reason filter chips, click any row for full transcript with highlighted verbatim evidence + Cleaning Diff + Human vs AI scores/rationales.
+- **Tab 5 — Compare Runs:** `Baseline (c3d019d)` vs `Latest` side-by-side deltas (*"Meaningful change"* vs *"Within 95% CI noise"*), gate flips, and drag-and-drop loader for any two `EvalReport` JSON files.
+
+---
+
+## 8. Phased Rollout Plan (When You Approve)
+
+| Phase | Owner Sub-Agent | Deliverables |
 | --- | --- | --- |
-| 2026-12-22 | Initial living implementation plan saved into `plan/` alongside `bugs.md` and `learnings.md` | — |
+| **Phase 1 (DONE)** | — | Core rubric, pluggable backends, v1 evals, `plan/` folder (`2b89e42`, `c3d019d`, `7d0d98a`) |
+| **Phase 2A — Input & Cleaning** | Data Cleaning Builder | Enterprise schema (`journey_id`, `journey_l3`, `journey_l4`, `resolved`, `dialogue`), `cleaner.py` (`DataCleanerAgent` + `CleaningAuditReport`), migrate `data/golden_customer_support.json` (preserving legacy loader compatibility) |
+| **Phase 2B — Scoring & Bugs** | Scoring Builder | Fix `BUG-005`, `BUG-006`, `BUG-007` in `heuristic.py`; add `JourneyProfile` + `resolve_rubric()` in `rubric.py`; add `governance.py` (`resolved` cross-check, `qa_status`, `confidence`, auto-fail) + `ScoringAgent` |
+| **Phase 2C — Evals & Multi-Agent** | Evals & Governance Builder | Add `evals/stats.py` (bootstrap CIs, ECE, Krippendorff's `α`, linear kappa), `evals/routing.py`, `agents/` (`EvidenceAuditorAgent`, `EvaluationAgent`, `DiagnosticsAgent`, `GovernanceGateAgent`, `LeadOrchestrator` + `PipelineTrace`), tiered gates (`DEV`/`STAGING`/`PROD_RELEASE`), `--include-dialogs` CLI flag |
+| **Phase 2D — Web Dashboard** | Frontend Builder | `vercel.json`, `scripts/export_dashboard_data.py`, zero-build `web/` 5-tab dashboard showing `baseline.json` vs `latest.json` |
+| **Phase 2E — Verify & Log** | Lead Agent | Full `pytest` suite (including messy-input PII, contradiction, bootstrap CI, routing, and agent-trace tests), update `plan/bugs.md` (`FIXED` SHAs + metric deltas), `plan/learnings.md`, push to `origin/ai-scoring-evals` |
+
+---
+
+## 9. Decisions Needed Before I Spawn Builder Sub-Agents
+
+1. **Approval of the 6-agent architecture & simplified input schema** (`journey_id`, `journey_l3`, `journey_l4`, `resolved`, `dialogue` — no tags, no Agent 1/2)?
+2. **Migration strategy:** Replace `data/golden_customer_support.json` with the new simple schema (while keeping legacy JSON loading supported), or keep both files side-by-side (`golden_customer_support.json` + `golden_journeys_v2.json`)?
+3. **`cs_011` `resolved` semantics:** Treat documented Tier-1 containment + Fraud Team handoff (`#FRD-9081`, 2-hour SLA) as `resolved: true`, or only count final first-contact resolution as `true`?
+4. **Tier gate numbers:** Do the `DEV` / `STAGING` / `PROD_RELEASE` thresholds in Section 5 look right for your organization?
+5. **Frontend extras:** Include live client-side JSON upload / rubric-weight sliders in the Vercel dashboard?
+
+---
+
+## 10. Plan Change Log
+
+| Date | Summary | Ref |
+| --- | --- | --- |
+| 2026-12-22 | Initial living plan (`v1`) saved into `plan/` with `cs_001`/`cs_002`/`cs_007` examples & 3 open bugs | `7d0d98a` |
+| 2026-12-23 | Upgraded to **Enterprise v2**: 6-agent runtime (`LeadOrchestrator` + specialized agents), simplified non-diarized `dialogue` schema (`journey_id`, `journey_l3`, `journey_l4`, `resolved`, no tags), pre-redaction PII cleaning, journey-aware rubric profiles, `resolved` cross-validation, bootstrap 95% CIs, ECE, Krippendorff's `α`, L3/L4 slices, routing & tiered gates, and executive 5-tab Vercel dashboard | pending |

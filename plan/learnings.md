@@ -19,19 +19,27 @@ Durable rules, repo gotchas, and insights to keep top of mind across sessions.
   git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*' && git fetch origin
   ```
 - **Vercel GitHub App auto-deploys previews:** This repo is connected to Vercel, which automatically builds Preview deployments on push. Until a static frontend (`web/` + `vercel.json`) exists on the branch, Vercel reports deployment `success` while the URL serves a **404**.
-- **Zero-dependency design:** Core runtime and LLM adapters (`openai`, `gemini`, `ollama`) use Python 3.12 stdlib only (`urllib.request`, `dataclasses`, `json`), so everything runs locally with zero installs and zero API keys.
+- **Zero-dependency design:** Core runtime, statistical evals (bootstrap CIs, ECE, Krippendorff's `α`), and LLM adapters (`openai`, `gemini`, `ollama`) use Python 3.12 stdlib only, so everything runs locally with zero installs and zero API keys.
 
 ---
 
-## 3. Scoring & Eval Insights
+## 3. Architecture & Design Learnings
+- **Simplified enterprise input contract (v2):** Drop unused `tags` and multi-agent diarization (`Agent 1`/`Agent 2`). Core inputs are `journey_id`, `journey_l3`, `journey_l4`, `resolved` (`bool | null`), and `dialogue` (`agent` | `customer` only).
+- **Clean-then-redact ordering is non-negotiable:** Always scan raw text for PII leaks *before* redacting (emitting value-free `compliance_signals`), then mask real PII while preserving order/ticket IDs, amounts, SLAs, and policy nouns (`"password"`, `"CVV"`). Run both scoring and verbatim quote verification on the **cleaned** dialogue so grounding stays 100% with 0% PII leaked.
+- **Never trust `resolved: true` blindly:** Upstream outcome flags can contradict the actual transcript (false closures). Treat `resolved` as a claim to cross-check against dialog evidence — zero bonus points for `true`, hard cap + human escalation on contradiction.
+- **Separate numeric score from governance veto:** Keep `overall_score` (`1–5`) clean for statistical tracking (`MAE`, `QWK`, `ECE`), and express policy vetoes separately via `qa_status` (`PASS` / `WARN` / `FAIL` / `CRITICAL_FAIL`), `confidence`, and `needs_human_review`.
+- **Lead Agent + Specialist Sub-Agents:** Both our development workflow (parallel specialist sub-agents) and our runtime pipeline (`LeadOrchestrator` → `DataCleanerAgent` → `ScoringAgent` → `EvidenceAuditorAgent` → `EvaluationAgent` → `DiagnosticsAgent` → `GovernanceGateAgent`) enforce crisp single-responsibility boundaries with auditable `PipelineTrace` events.
+
+---
+
+## 4. Scoring & Eval Insights
 - **Aggregate metrics hide real record bugs:** On commit `c3d019d`, overall QWK was `0.952`, grounding was `1.000`, consistency was `1.000`, and `DEFAULT_THRESHOLDS` passed `10/10` — yet manually inspecting just 3 records (`cs_001`, `cs_002`, `cs_007`) immediately revealed `BUG-005` (`"ticket number"` false positive), `BUG-006` (sentence-0 quote truncation), and `BUG-007` (clarity bonus on terse deflections).
 - **Negation matters everywhere:** Both compliance rules (`"never share your password"`) and rationale polarity (`"room to improve"`, `"adequate"`) broke until negation/neutral phrasing was handled explicitly.
-- **Critical-failure recall is a must-have QA metric:** Even with `100%` binary Pass/Fail F1 (`>= 3.50`), the baseline caught only `40%` of `compliance <= 2` and `20%` of `empathy <= 2` issues.
-- **Plan before coding & persist decisions:** Save plans, bugs, and learnings inside `plan/` so the repository itself documents evolution over time.
+- **Critical-failure recall + small-`n` CIs are must-haves:** Even with `100%` binary Pass/Fail F1 (`>= 3.50`), the baseline caught only `40%` of `compliance <= 2` and `20%` of `empathy <= 2` issues, and `n=12` produces wide bootstrap CIs — which is why `STAGING`/`PROD_RELEASE` gates must block it.
 
 ---
 
-## 4. Baseline Metric Snapshots
+## 5. Baseline Metric Snapshots
 
 | Snapshot | Commit | Overall MAE | Overall QWK | Pearson | Spearman | Clarity MAE | Critical Recall (comp / emp) | Entity Recall | Reason Composite | Gates |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- |
