@@ -24,11 +24,11 @@ Durable rules, repo gotchas, and insights to keep top of mind across sessions.
 ---
 
 ## 3. Architecture & Design Learnings
-- **Simplified enterprise input contract (v2):** Drop unused `tags` and multi-agent diarization (`Agent 1`/`Agent 2`). Core inputs are `journey_id`, `journey_l3`, `journey_l4`, `resolved` (`bool | null`), and `dialogue` (`agent` | `customer` only).
+- **Dialogue-only scoring invariant (v3 — strict user requirement):** Extra upstream fields such as `resolved` / `unresolved` may exist in raw input data, but **must stay quarantined in `passthrough_metadata`**. AI scoring (`ResearchAgent` dialogue profiling, `ScoringAgent`, prompts, caps, auto-fails) operates **solely on the cleaned `dialogue`** (with journey intent context from `journey_id`/`journey_name`). Automated test must prove flipping `resolved` leaves scores, rationales, and evidence bit-for-bit identical.
+- **Simplified enterprise input contract:** Drop unused `tags` and multi-agent diarization (`Agent 1`/`Agent 2`). Core fields are `journey_id`, `journey_name` (plus optional `journey_l3`/`journey_l4` hierarchy), and `dialogue` (`agent` | `customer` only).
 - **Clean-then-redact ordering is non-negotiable:** Always scan raw text for PII leaks *before* redacting (emitting value-free `compliance_signals`), then mask real PII while preserving order/ticket IDs, amounts, SLAs, and policy nouns (`"password"`, `"CVV"`). Run both scoring and verbatim quote verification on the **cleaned** dialogue so grounding stays 100% with 0% PII leaked.
-- **Never trust `resolved: true` blindly:** Upstream outcome flags can contradict the actual transcript (false closures). Treat `resolved` as a claim to cross-check against dialog evidence — zero bonus points for `true`, hard cap + human escalation on contradiction.
 - **Separate numeric score from governance veto:** Keep `overall_score` (`1–5`) clean for statistical tracking (`MAE`, `QWK`, `ECE`), and express policy vetoes separately via `qa_status` (`PASS` / `WARN` / `FAIL` / `CRITICAL_FAIL`), `confidence`, and `needs_human_review`.
-- **Lead Agent + Specialist Sub-Agents:** Both our development workflow (parallel specialist sub-agents) and our runtime pipeline (`LeadOrchestrator` → `DataCleanerAgent` → `ScoringAgent` → `EvidenceAuditorAgent` → `EvaluationAgent` → `DiagnosticsAgent` → `GovernanceGateAgent`) enforce crisp single-responsibility boundaries with auditable `PipelineTrace` events.
+- **8-Layer Multi-Agent Pipeline (Lead + Specialists):** `LeadOrchestrator` coordinates `IngestionAgent` → `DataCleanerAgent` → `ResearchAgent` → `ScoringAgent` → `EvidenceAuditorAgent` → `EvalAgent` → `DiagnosticsAgent` → `GovernanceGateAgent`, emitting immutable `PipelineTrace` events. Always include a dedicated `ResearchAgent` before `ScoringAgent` to assemble policy briefs, exemplars, and dialogue signals.
 
 ---
 
