@@ -1,9 +1,10 @@
 # Enterprise Implementation Plan: Layered Multi-Agent AI QA Scoring & Evals (`ai-scoring-evals`)
 
 - **Branch:** `ai-scoring-evals` (parent branch for this workstream)
-- **Status:** `V3.1 DRAFT — Awaiting Your Review` (no Phase 2 code implemented yet)
+- **Status:** `V3.2 DRAFT — Awaiting Your Review` (no Phase 2 code implemented yet)
 - **Last Updated:** 2026-12-23
-- **Scoring Scope Invariant:** **AI scoring is 100% solely based on the `dialogue`.** Extra fields in the raw data (such as `resolved` / `unresolved`) stay preserved untouched in passthrough metadata and are **strictly quarantined** from scoring, prompts, caps, and auto-fail rules.
+- **AQM Big Picture:** This toolkit is the **AI Scoring & Evals module** inside **AQM (Automated Quality Monitoring)**. In production, AI scores every conversation, and the **Quality Team** independently validates accuracy by reviewing a **stratified 5% sample** drawn across journeys and risk/score buckets.
+- **Scoring Scope Invariant:** **AI scoring reads only the cleaned `dialogue` (with journey intent context from `journey_id`/`journey_name`).** Extra fields in the raw data (such as `resolved` / `unresolved`) stay preserved untouched in `passthrough_metadata` for downstream AQM consumers and human reviewers.
 
 ---
 
@@ -54,7 +55,7 @@ RAW RECORD
     └── extra_fields    ──▶ e.g. resolved / unresolved, channel, timestamps, legacy tags
 ```
 
-> **Verification Test:** An automated test asserts that flipping `resolved: true` ↔ `resolved: false` produces **bit-for-bit identical** `ScorecardResult`, `ResearchDossier`, scores, rationales, and evidence quotes.
+> **Contract Verification (replaces old `resolved` flip-test):** Automated checks verify the **input schema boundary** — confirming that `passthrough_metadata` keys (e.g., `resolved`) never enter the `ResearchDossier`, `ScoringAgent` input object, or LLM prompt payload, while remaining intact on the exported bundle for downstream AQM reporting and the Quality Team's **stratified 5% review sample**.
 
 ---
 
@@ -224,9 +225,9 @@ Zero-build static site (`HTML/CSS/JS`, no `node_modules`) fixing the Vercel prev
 | **Phase 1 (`DONE`)** | — | Core rubric, pluggable backends, v1 evals, `plan/` (`2b89e42`, `c3d019d`, `7d0d98a`, `34f127c`, `eaf3ce0`) |
 | **Phase 2A — Combined Ingestion & Cleaning** | Ingestion/Cleaning Builder | `agents/ingestion_cleaner.py` (`IngestionCleanerAgent` + `CleanedEnvelope` + `CleaningAuditReport`), enterprise schema bridge in `models.py` & `dataset.py`, updated `data/golden_customer_support.json` (`dialogue`, `journey_id`, `journey_name`, `journey_l3`, `journey_l4`, passive `resolved`) |
 | **Phase 2B — Research & Scoring** | Research & Scoring Builder | `knowledge_base.py` (local journey policy KB), `agents/research_agent.py` (`ResearchAgent` + `ResearchDossier`), fix `BUG-005`/`BUG-006`/`BUG-007` in `heuristic.py`, `governance.py` (`qa_status`, `confidence`, auto-fail), `agents/scoring_agent.py` (`ScoringAgent`) |
-| **Phase 2C — Eval, Diagnostics, Governance & Orchestrator** | Evals & Governance Builder | `evals/stats.py` (bootstrap 95% CIs, ECE, Brier, Krippendorff's `α`, linear kappa), `evals/routing.py`, `agents/{evidence_auditor,eval_agent,diagnostics_agent,governance_gate,orchestrator}.py`, tiered gates (`DEV`/`STAGING`/`PROD_RELEASE`), `--include-dialogs` CLI flag |
+| **Phase 2C — Eval, Diagnostics, Governance & Orchestrator** | Evals & Governance Builder | `evals/stats.py` (bootstrap 95% CIs, ECE, Brier, Krippendorff's `α`, linear kappa), `evals/routing.py` (incl. deterministic **AQM stratified 5% QA sample selector** by journey + risk/score bucket), `agents/{evidence_auditor,eval_agent,diagnostics_agent,governance_gate,orchestrator}.py`, tiered gates (`DEV`/`STAGING`/`PROD_RELEASE`), `--include-dialogs` CLI flag |
 | **Phase 2D — Static Vercel Dashboard** | Frontend Builder | `vercel.json`, `scripts/export_dashboard_data.py`, zero-build `web/` 5-tab dashboard showing `baseline.json` vs `latest.json` |
-| **Phase 2E — Verification & Docs** | Lead Agent | Full `pytest` suite (including **dialogue-only isolation test** verifying `resolved` never alters scores!), update `plan/bugs.md`, `plan/learnings.md`, `plan/implementation-plan.md`, push to `origin/ai-scoring-evals` |
+| **Phase 2E — Verification & Docs** | Lead Agent | Full `pytest` suite: **schema-boundary contract checks** (no passthrough fields leaked into scorer/prompts), **stratified 5% AQM sample validation** (reproducibility, stratum coverage, passthrough preserved for human QA), PII redaction ordering, `BUG-005`/`006`/`007` regression tests, stats/gates/trace tests, and `baseline` vs `latest` diff; update `plan/bugs.md`, `plan/learnings.md`, `plan/implementation-plan.md`; push to `origin/ai-scoring-evals` |
 
 ---
 
@@ -234,7 +235,7 @@ Zero-build static site (`HTML/CSS/JS`, no `node_modules`) fixing the Vercel prev
 
 1. **7-agent / L0–L7 lineup:** Good with `LeadOrchestrator` + `IngestionCleanerAgent` → `ResearchAgent` → `ScoringAgent` → `EvidenceAuditorAgent` → `EvalAgent` → `DiagnosticsAgent` → `GovernanceGateAgent`?
 2. **Input data file:** Replace `data/golden_customer_support.json` in-place (preserving legacy JSON loading), or keep a separate `golden_journeys_v3.json`?
-3. **Passive `resolved` field:** Confirmed it stays strictly quarantined from all scoring/prompts/caps/auto-fails (and hidden from eval metrics too unless you ask)?
+3. **Stratified 5% AQM sample:** Confirm we should include a deterministic `select_stratified_sample(records, rate=0.05)` helper stratified by `journey_name` / `journey_l3` and `qa_status` (preserving `resolved` and full cleaned dialogue for the Quality Team)?
 4. **Tier gate thresholds:** Happy with `DEV` / `STAGING` / `PROD_RELEASE` values in Layer 6?
 5. **Frontend:** Confirm zero-build static `HTML/CSS/JS` (`web/` + `vercel.json`) so Vercel previews render immediately?
 
@@ -247,4 +248,5 @@ Zero-build static site (`HTML/CSS/JS`, no `node_modules`) fixing the Vercel prev
 | 2026-12-22 | Initial living plan (`v1`) saved into `plan/` | `7d0d98a` |
 | 2026-12-23 | Upgraded to Enterprise `v2` (6 agents, simplified schema, PII redaction, bootstrap CIs, ECE, α, dashboard) | `34f127c` |
 | 2026-12-23 | Upgraded to Enterprise `v3` (explicit `ResearchAgent`, strict dialogue-only scoring isolation, `journey_id` + `journey_name` schema) | `eaf3ce0` |
-| 2026-12-23 | `v3.1`: Merged Layer 0 (`IngestionAgent`) + Layer 1 (`DataCleanerAgent`) into single **Layer 0: `IngestionCleanerAgent`** (7 specialist agents across Layers 0–7) | pending |
+| 2026-12-23 | `v3.1`: Merged Layer 0 (`IngestionAgent`) + Layer 1 (`DataCleanerAgent`) into single **Layer 0: `IngestionCleanerAgent`** (7 specialist agents across Layers 0–7) | `1034992` |
+| 2026-12-23 | `v3.2`: Added **AQM (Automated Quality Monitoring)** big-picture context & **stratified 5% Quality Team audit sample** selector; replaced the dicey `resolved` flip-test in Phase 2E with a clean **schema-boundary contract test** + stratified sampling validation | pending |
