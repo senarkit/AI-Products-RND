@@ -18,6 +18,7 @@ footer{color:#94a3b8;font-size:13px;margin-top:34px;line-height:1.6}a{color:#0f7
 <div class="panel">
 <div class="row">
 <select id="pack" aria-label="Language pack">
+<option value="auto" selected>✨ Auto-detect (English / Hindi / Bengali)</option>
 <option value="en-ru-uk.tzf|en">English</option>
 <option value="hi-mr-ur.tzf|hi">Hindi / Marathi / Urdu</option>
 <option value="bn.tzf|bn">Bengali</option>
@@ -46,7 +47,17 @@ footer{color:#94a3b8;font-size:13px;margin-top:34px;line-height:1.6}a{color:#0f7
 <script>
 const $=id=>document.getElementById(id);
 const HF="https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/";
-let worker,ready=false,loaded=new Set(),recording=false,stream,ctx,node,committed=[],openW=[],tailW=[],audioURL=null;
+let worker,ready=false,loaded=new Set(),recording=false,stream,ctx,node,committed=[],openW=[],tailW=[],audioURL=null,autoBuf=[],autoDone=false;
+const AUTO={"en":"en-ru-uk.tzf","hi":"hi-mr-ur.tzf","bn":"bn.tzf"};
+async function detectAndStart(){const total=autoBuf.reduce((a,c)=>a+c.length,0);const all=new Float32Array(total);let o=0;for(const c of autoBuf){all.set(c,o);o+=c.length;}
+ const lang=await new Promise(res=>{const hd=e=>{if(e.data.type==="detected"){worker.removeEventListener("message",hd);res(e.data);}};worker.addEventListener("message",hd);const copy=new Float32Array(all);worker.postMessage({type:"detect",x:copy},[copy.buffer]);});
+ const code=AUTO[lang.lang]?lang.lang:"en";$("chip-lang").textContent="Language: "+code+" ("+Math.round((lang.p||0)*100)+"%)";
+ status("Detected "+code+" — loading its pack if needed…");
+ const file=AUTO[code];
+ if(!loaded.has(file)){const buf=await fetchBuf(HF+file+".gz","language pack (~34 MB, once)");await new Promise(res=>{const hd=e=>{if(e.data.type==="loaded"&&e.data.file===file){worker.removeEventListener("message",hd);res();}};worker.addEventListener("message",hd);worker.postMessage({type:"model",file,buf},[buf]);});loaded.add(file);}
+ worker.postMessage({type:"start",file,lang:code});
+ for(const c of autoBuf){const cp=new Float32Array(c);worker.postMessage({type:"audio",x:cp},[cp.buffer]);}
+ autoBuf=[];status("Listening… ("+code+")");}
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function wordsHTML(ws,click){return ws.map((w,i)=>(i&&!w.join?" ":"")+(click&&w.start!=null?`<span class="w" data-t="${w.start}">${esc(w.text)}</span>`:esc(w.text))).join("")}
 function render(){const out=$("out");
@@ -62,10 +73,10 @@ async function fetchBuf(url,label){const r=await fetch(url);if(!r.ok)throw new E
  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
   if(total){bar.value=got/total;status(`Downloading ${label}… ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`);}}
  bar.hidden=true;return gunzip(await new Blob(parts).arrayBuffer());}
-async function boot(){const[wasm,vad]=await Promise.all([fetch("https://dkaraush.github.io/tinyasr/web/tinyasr.wasm").then(r=>r.arrayBuffer()),
- fetchBuf(HF+"silero_vad.onnx.gz","voice detector")]);
+async function boot(){const[wasm,vad,lid]=await Promise.all([fetch("https://dkaraush.github.io/tinyasr/web/tinyasr.wasm").then(r=>r.arrayBuffer()),
+ fetchBuf(HF+"silero_vad.onnx.gz","voice detector"),fetchBuf(HF+"tinylid.bin.gz","language detector (~4 MB)")]);
  worker=new Worker(URL.createObjectURL(new Blob([document.getElementById("worker-src").textContent],{type:"text/javascript"})));
- worker.onmessage=onWorker;worker.postMessage({type:"init",wasm,vad},[wasm,vad]);}
+ worker.onmessage=onWorker;worker.postMessage({type:"init",wasm,vad,lid},[wasm,vad,lid]);}
 function pack(){const[file,lang]=$("pack").value.split("|");return{file,lang}}
 async function ensureModel(){const{file}=pack();if(loaded.has(file))return;
  const buf=await fetchBuf(HF+file+".gz","language pack (~34 MB, once)");
@@ -97,25 +108,33 @@ function resample16k(input,rate){if(rate===16000)return input;const ratio=rate/1
 $("rec").onclick=async()=>{if(!ready)return;
  if(recording){recording=false;node?.disconnect();stream?.getTracks().forEach(t=>t.stop());ctx?.close();
   worker.postMessage({type:"stop"});$("rec").textContent="● Start speaking";$("rec").classList.remove("rec");return;}
- try{await ensureModel();}catch(err){status("Error: "+err.message);return;}
+ const auto=$("pack").value==="auto";
+ if(!auto){try{await ensureModel();}catch(err){status("Error: "+err.message);return;}
  const{file,lang}=pack();$("chip-lang").textContent="Language: "+lang;
- worker.postMessage({type:"start",file,lang});
+ worker.postMessage({type:"start",file,lang});}
+ else{$("chip-lang").textContent="Language: detecting…";autoBuf=[];autoDone=false;}
  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
  ctx=new AudioContext();const src=ctx.createMediaStreamSource(stream);
  node=ctx.createScriptProcessor(4096,1,1);src.connect(node);node.connect(ctx.destination);
  node.onaudioprocess=e=>{const ch=e.inputBuffer.getChannelData(0);
   let peak=0;for(const v of ch)peak=Math.max(peak,Math.abs(v));levels.push(peak);levels.shift();
   const pcm=resample16k(new Float32Array(ch),ctx.sampleRate);
+  if($("pack").value==="auto"&&!autoDone){autoBuf.push(pcm);
+   const total=autoBuf.reduce((a,c)=>a+c.length,0);
+   if(total>=16000*3){autoDone=true;detectAndStart();}return;}
   worker.postMessage({type:"audio",x:pcm},[pcm.buffer]);};
  recording=true;$("rec").textContent="■ Stop";$("rec").classList.add("rec");status("Listening… speak now.");};
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f||!ready)return;
- try{await ensureModel();}catch(err){status("Error: "+err.message);return;}
  status("Decoding audio…");audioURL=URL.createObjectURL(f);
  const p=$("player");p.src=audioURL;p.hidden=false;
  const ac=new AudioContext();const buf=await ac.decodeAudioData(await f.arrayBuffer());
  const mono=new Float32Array(buf.length);
  for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<buf.length;i++)mono[i]+=d[i]/buf.numberOfChannels;}
- const pcm=resample16k(mono,buf.sampleRate);const{file,lang}=pack();
+ const pcm=resample16k(mono,buf.sampleRate);let{file,lang}=pack();
+ if($("pack").value==="auto"){const head=new Float32Array(pcm.subarray(0,16000*20));
+  const d=await new Promise(res=>{const hd=e=>{if(e.data.type==="detected"){worker.removeEventListener("message",hd);res(e.data);}};worker.addEventListener("message",hd);worker.postMessage({type:"detect",x:head},[head.buffer]);});
+  lang=AUTO[d.lang]?d.lang:"en";file=AUTO[lang];$("chip-lang").textContent="Language: "+lang+" ("+Math.round((d.p||0)*100)+"%)";}
+ if(!loaded.has(file)){const b=await fetchBuf(HF+file+".gz","language pack (~34 MB, once)");await new Promise(res=>{const hd=e=>{if(e.data.type==="loaded"&&e.data.file===file){worker.removeEventListener("message",hd);res();}};worker.addEventListener("message",hd);worker.postMessage({type:"model",file,buf:b},[b]);});loaded.add(file);}
  committed=[];openW=[];tailW=[];render();
  worker.postMessage({type:"file",file,lang,x:pcm},[pcm.buffer]);};
 $("copy").onclick=()=>{navigator.clipboard.writeText(committed.map(w=>w.text).join(" "));status("Copied to clipboard.");};
@@ -131,7 +150,7 @@ function put(b){const p=x.tinyasr_alloc(b.length);mem().set(b,p);return[p,b.leng
 function free([p,n]){x.tinyasr_dealloc(p,n);}
 function withPcm(a,f){const p=x.tinyasr_alloc(a.length*4);new Float32Array(MEM.buffer,p,a.length).set(a);
  try{return f(p);}finally{x.tinyasr_dealloc(p,a.length*4);}}
-let vad=null;
+let vad=null,lid=null;
 function load(file,buf){if(models[file])return;
  const a=put(new Uint8Array(buf)),v=put(vad),err=x.tinyasr_alloc(256);
  const m=x.tinyasr_load(a[0],a[1],v[0],v[1],err,256);free(a);free(v);
@@ -145,7 +164,16 @@ function stop(){if(!S)return;postMessage({type:"events",ev:JSON.parse(str(x.tiny
 onmessage=async ev=>{const m=ev.data;try{
  if(m.type==="init"){vad=new Uint8Array(m.vad);
   x=new WebAssembly.Instance(new WebAssembly.Module(m.wasm),{env:{now:()=>performance.now()/1000}}).exports;
-  MEM=x.memory;postMessage({type:"ready"});}
+  MEM=x.memory;
+  if(m.lid){const lb=put(new Uint8Array(m.lid));lid=x.tinylid_load(lb[0],lb[1]);free(lb);
+   if(lid){const vb=put(vad);x.tinylid_set_vad(lid,vb[0],vb[1]);free(vb);}}
+  postMessage({type:"ready"});}
+ else if(m.type==="detect"){let lang="en",p=0;
+  if(lid){const cand=put(new TextEncoder().encode("en,hi,bn\0")),out=x.tinyasr_alloc(32),pp=x.tinyasr_alloc(4);
+   const r=withPcm(m.x,ptr=>x.tinylid_detect(lid,ptr,m.x.length,cand[0],out,32,pp));
+   if(r===1){lang=str(out)||"en";p=new Float32Array(MEM.buffer,pp,1)[0];}
+   free(cand);x.tinyasr_dealloc(out,32);x.tinyasr_dealloc(pp,4);}
+  postMessage({type:"detected",lang,p});}
  else if(m.type==="model"){load(m.file,m.buf);postMessage({type:"loaded",file:m.file});}
  else if(m.type==="start"){stop();M=models[m.file];
   S=create((l,err,n)=>x.tinyasr_session_new(M,l,x.tinyasr_clock(),BEAM,0,err,n),m.lang);}
