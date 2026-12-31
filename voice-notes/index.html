@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Notes — On-device Speech to Text</title>
+<style>*{box-sizing:border-box}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#0f172a;min-height:100vh;background:radial-gradient(900px 480px at 12% -10%,#fde68aaa,transparent 60%),radial-gradient(820px 440px at 92% 0%,#a5f3fc99,transparent 55%),linear-gradient(180deg,#f8fafc,#eef2f7)}
+main{max-width:900px;margin:auto;padding:48px 22px}h1{font-size:42px;letter-spacing:-.02em;margin:0}.sub{color:#64748b;margin:8px 0 28px;line-height:1.6}
+.panel{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);border:1px solid #e2e8f0;border-radius:22px;padding:22px;box-shadow:0 10px 32px rgba(15,23,42,.07)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}select,button,label.file{font:inherit;border-radius:14px;padding:12px 16px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+button.primary{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700}button.primary.rec{background:#dc2626;border-color:#dc2626}button:disabled{opacity:.5;cursor:default}
+#status{color:#475569;font-size:14px;margin:16px 0 0;min-height:20px}progress{width:100%;height:10px;margin-top:10px}
+canvas{width:100%;height:74px;display:block;margin:18px 0 4px}
+#out{white-space:pre-wrap;line-height:1.75;font-size:18px;min-height:180px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin-top:16px}
+#out .empty{color:#94a3b8}.tail{color:#94a3b8}.w{cursor:pointer;border-radius:4px}.w:hover{background:#fef08a}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{background:#ecfeff;color:#155e75;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:700}
+footer{color:#94a3b8;font-size:13px;margin-top:34px;line-height:1.6}a{color:#0f766e}
+@media(max-width:640px){main{padding:30px 14px}h1{font-size:32px}#out{font-size:16px}}</style></head>
+<body><main>
+<h1>🎙️ Voice Notes</h1>
+<p class="sub">Speech to text that runs <b>entirely in your browser</b> — no cloud, no API bill, your audio never leaves this device. Powered by Telegram's open-source <b>TinyASR</b> models (~34&nbsp;MB per language pack, downloaded once and cached by your browser).</p>
+<div class="panel">
+<div class="row">
+<select id="pack" aria-label="Language pack">
+<option value="en-ru-uk.tzf|en">English</option>
+<option value="hi-mr-ur.tzf|hi">Hindi / Marathi / Urdu</option>
+<option value="bn.tzf|bn">Bengali</option>
+<option value="gu-bn-pa-si-or-as.tzf|gu">Gujarati / Punjabi / Odia / Assamese…</option>
+<option value="ta-te-kn-ml.tzf|ta">Tamil / Telugu / Kannada / Malayalam</option>
+<option value="en-es-it-pt.tzf|es">Spanish / Italian / Portuguese</option>
+<option value="fr-de.tzf|fr">French / German</option>
+<option value="ar.tzf|ar">Arabic</option>
+<option value="ja.tzf|ja">Japanese</option>
+<option value="ko.tzf|ko">Korean</option>
+<option value="zh.tzf|zh">Chinese</option>
+</select>
+<button id="rec" class="primary">● Start speaking</button>
+<label class="file">📁 Transcribe a file<input id="file" type="file" accept="audio/*,video/*" hidden></label>
+<button id="copy">Copy text</button>
+<button id="clear">Clear</button>
+</div>
+<canvas id="wave" width="840" height="74"></canvas>
+<div id="out"><span class="empty">Your words will appear here as you speak. Pick a language, press Start, and talk — or drop in an audio file.</span></div>
+<div class="meta"><span class="chip" id="chip-lang">Language: —</span><span class="chip" id="chip-words">0 words</span><span class="chip">On-device · private</span></div>
+<p id="status">Loading engine…</p><progress id="bar" value="0" max="1" hidden></progress>
+<audio id="player" controls style="width:100%;margin-top:14px" hidden></audio>
+</div>
+<footer>Model: <a href="https://huggingface.co/TelegramMessenger/TinyASR">TelegramMessenger/TinyASR</a> (Apache-2.0), INT4 Zipformer packs run via WebAssembly. First use of a language downloads its ~34 MB pack from Hugging Face; after that it works from cache. Transcription quality varies by language and audio quality.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const HF="https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/";
+let worker,ready=false,loaded=new Set(),recording=false,stream,ctx,node,committed=[],openW=[],tailW=[],audioURL=null;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function wordsHTML(ws,click){return ws.map((w,i)=>(i&&!w.join?" ":"")+(click&&w.start!=null?`<span class="w" data-t="${w.start}">${esc(w.text)}</span>`:esc(w.text))).join("")}
+function render(){const out=$("out");
+ if(!committed.length&&!openW.length&&!tailW.length){out.innerHTML='<span class="empty">Your words will appear here as you speak.</span>';}
+ else out.innerHTML=wordsHTML(committed,true)+(openW.length?" "+wordsHTML(openW):"")+(tailW.length?` <span class="tail">${wordsHTML(tailW)}</span>`:"");
+ $("chip-words").textContent=committed.length+" words";out.scrollTop=out.scrollHeight;}
+$("out").onclick=e=>{const t=e.target.dataset?.t;if(t!=null&&audioURL){const p=$("player");p.currentTime=+t;p.play();}};
+function status(s){$("status").textContent=s}
+async function gunzip(buf){const b=new Uint8Array(buf,0,2);if(b[0]!==0x1f||b[1]!==0x8b)return buf;
+ return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
+async function fetchBuf(url,label){const r=await fetch(url);if(!r.ok)throw new Error(label+" download failed ("+r.status+")");
+ const total=+r.headers.get("content-length")||0,rd=r.body.getReader(),parts=[];let got=0;const bar=$("bar");bar.hidden=false;
+ for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+  if(total){bar.value=got/total;status(`Downloading ${label}… ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`);}}
+ bar.hidden=true;return gunzip(await new Blob(parts).arrayBuffer());}
+async function boot(){const[wasm,vad]=await Promise.all([fetch("https://dkaraush.github.io/tinyasr/web/tinyasr.wasm").then(r=>r.arrayBuffer()),
+ fetchBuf(HF+"silero_vad.onnx.gz","voice detector")]);
+ worker=new Worker(URL.createObjectURL(new Blob([document.getElementById("worker-src").textContent],{type:"text/javascript"})));
+ worker.onmessage=onWorker;worker.postMessage({type:"init",wasm,vad},[wasm,vad]);}
+function pack(){const[file,lang]=$("pack").value.split("|");return{file,lang}}
+async function ensureModel(){const{file}=pack();if(loaded.has(file))return;
+ const buf=await fetchBuf(HF+file+".gz","language pack (~34 MB, once)");
+ status("Loading model into the engine…");
+ await new Promise(res=>{const h=e=>{if(e.data.type==="loaded"&&e.data.file===file){worker.removeEventListener("message",h);res();}};
+  worker.addEventListener("message",h);worker.postMessage({type:"model",file,buf},[buf]);});
+ loaded.add(file);}
+function onWorker(e){const m=e.data;
+ if(m.type==="ready"){ready=true;status("Ready. Pick a language and press Start speaking.");}
+ else if(m.type==="events"){for(const ev of m.ev){
+   if(ev.type==="commit"&&ev.words)committed.push(...ev.words.filter(w=>w.text&&w.text.trim()));
+   else if(ev.type==="open")openW=ev.words||[];
+   else if(ev.type==="tail")tailW=ev.words||[];
+   else if(ev.words&&ev.type!=="commit")openW=ev.words;
+   if(ev.lang)$("chip-lang").textContent="Language: "+ev.lang;}
+  render();}
+ else if(m.type==="progress"){const bar=$("bar");bar.hidden=false;bar.value=m.done;status("Transcribing file… "+Math.round(m.done*100)+"%");}
+ else if(m.type==="filedone"){$("bar").hidden=true;openW=[];tailW=[];render();
+  status(`Done — transcribed at ${m.rtf?(1/m.rtf).toFixed(1):"?"}× real time, entirely on this device.`);}
+ else if(m.type==="stopped"){status("Stopped. Press Start to continue, or copy your text.");}
+ else if(m.type==="error"){status("Error: "+m.text);}}
+// waveform
+const wave=$("wave").getContext("2d");let levels=new Array(90).fill(0);
+function draw(){wave.clearRect(0,0,840,74);wave.fillStyle="#0f766e";
+ levels.forEach((v,i)=>{const h=Math.max(3,v*300);wave.beginPath();wave.roundRect(i*9.3,37-h/2,5,h,3);wave.fill();});
+ requestAnimationFrame(draw);}draw();
+function resample16k(input,rate){if(rate===16000)return input;const ratio=rate/16000,out=new Float32Array(Math.floor(input.length/ratio));
+ for(let i=0;i<out.length;i++){const j=i*ratio,k=Math.floor(j);out[i]=input[k]+(input[k+1]-input[k])*(j-k);}return out;}
+$("rec").onclick=async()=>{if(!ready)return;
+ if(recording){recording=false;node?.disconnect();stream?.getTracks().forEach(t=>t.stop());ctx?.close();
+  worker.postMessage({type:"stop"});$("rec").textContent="● Start speaking";$("rec").classList.remove("rec");return;}
+ try{await ensureModel();}catch(err){status("Error: "+err.message);return;}
+ const{file,lang}=pack();$("chip-lang").textContent="Language: "+lang;
+ worker.postMessage({type:"start",file,lang});
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+ ctx=new AudioContext();const src=ctx.createMediaStreamSource(stream);
+ node=ctx.createScriptProcessor(4096,1,1);src.connect(node);node.connect(ctx.destination);
+ node.onaudioprocess=e=>{const ch=e.inputBuffer.getChannelData(0);
+  let peak=0;for(const v of ch)peak=Math.max(peak,Math.abs(v));levels.push(peak);levels.shift();
+  const pcm=resample16k(new Float32Array(ch),ctx.sampleRate);
+  worker.postMessage({type:"audio",x:pcm},[pcm.buffer]);};
+ recording=true;$("rec").textContent="■ Stop";$("rec").classList.add("rec");status("Listening… speak now.");};
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f||!ready)return;
+ try{await ensureModel();}catch(err){status("Error: "+err.message);return;}
+ status("Decoding audio…");audioURL=URL.createObjectURL(f);
+ const p=$("player");p.src=audioURL;p.hidden=false;
+ const ac=new AudioContext();const buf=await ac.decodeAudioData(await f.arrayBuffer());
+ const mono=new Float32Array(buf.length);
+ for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<buf.length;i++)mono[i]+=d[i]/buf.numberOfChannels;}
+ const pcm=resample16k(mono,buf.sampleRate);const{file,lang}=pack();
+ committed=[];openW=[];tailW=[];render();
+ worker.postMessage({type:"file",file,lang,x:pcm},[pcm.buffer]);};
+$("copy").onclick=()=>{navigator.clipboard.writeText(committed.map(w=>w.text).join(" "));status("Copied to clipboard.");};
+$("clear").onclick=()=>{committed=[];openW=[];tailW=[];render();status("Cleared.");};
+boot().catch(err=>status("Could not start: "+err.message));
+</script>
+<script id="worker-src" type="text/plain">
+// Voice Notes recognition worker: drives the TinyASR WebAssembly engine (Apache-2.0).
+let x=null,MEM=null;const models={};let S=0,M=0;const BEAM=1;
+const mem=()=>new Uint8Array(MEM.buffer);
+function str(p){if(!p)return null;const m=mem();let e=p;while(m[e])e++;return new TextDecoder().decode(m.slice(p,e));}
+function put(b){const p=x.tinyasr_alloc(b.length);mem().set(b,p);return[p,b.length];}
+function free([p,n]){x.tinyasr_dealloc(p,n);}
+function withPcm(a,f){const p=x.tinyasr_alloc(a.length*4);new Float32Array(MEM.buffer,p,a.length).set(a);
+ try{return f(p);}finally{x.tinyasr_dealloc(p,a.length*4);}}
+let vad=null;
+function load(file,buf){if(models[file])return;
+ const a=put(new Uint8Array(buf)),v=put(vad),err=x.tinyasr_alloc(256);
+ const m=x.tinyasr_load(a[0],a[1],v[0],v[1],err,256);free(a);free(v);
+ const e=str(err);x.tinyasr_dealloc(err,256);
+ if(!m)throw new Error(e||"could not load "+file);models[file]=m;}
+function create(make,lang){const l=put(new TextEncoder().encode((lang||"")+"\0")),err=x.tinyasr_alloc(512);mem()[err]=0;
+ const p=make(l[0],err,512),e=str(err);free(l);x.tinyasr_dealloc(err,512);
+ if(!p)throw new Error(e||"could not start recognition");return p;}
+function stop(){if(!S)return;postMessage({type:"events",ev:JSON.parse(str(x.tinyasr_session_finish(S)))});
+ x.tinyasr_session_free(S);S=0;}
+onmessage=async ev=>{const m=ev.data;try{
+ if(m.type==="init"){vad=new Uint8Array(m.vad);
+  x=new WebAssembly.Instance(new WebAssembly.Module(m.wasm),{env:{now:()=>performance.now()/1000}}).exports;
+  MEM=x.memory;postMessage({type:"ready"});}
+ else if(m.type==="model"){load(m.file,m.buf);postMessage({type:"loaded",file:m.file});}
+ else if(m.type==="start"){stop();M=models[m.file];
+  S=create((l,err,n)=>x.tinyasr_session_new(M,l,x.tinyasr_clock(),BEAM,0,err,n),m.lang);}
+ else if(m.type==="audio"){if(S)postMessage({type:"events",ev:JSON.parse(str(withPcm(m.x,p=>x.tinyasr_session_push(S,p,m.x.length))))});}
+ else if(m.type==="stop"){stop();postMessage({type:"stopped"});}
+ else if(m.type==="file"){stop();const t=performance.now(),total=m.x.length/16000;
+  const f=create((l,err,n)=>x.tinyasr_file_new(models[m.file],l,BEAM,err,n),m.lang);
+  const drain=()=>{for(let r;(r=x.tinyasr_file_next(f));){
+   postMessage({type:"events",ev:[{type:"commit",words:JSON.parse(str(r))}]});
+   postMessage({type:"progress",done:total>0?Math.min(1,x.tinyasr_file_position(f)/total):1});}};
+  for(let off=0;off<m.x.length;off+=80000){const ch=m.x.subarray(off,Math.min(off+80000,m.x.length));
+   withPcm(ch,p=>x.tinyasr_file_push(f,p,ch.length));drain();}
+  x.tinyasr_file_finish(f);drain();x.tinyasr_file_free(f);
+  postMessage({type:"filedone",rtf:(performance.now()-t)/1000/total});}
+}catch(err){postMessage({type:"error",text:String(err&&err.message||err)});}};
+</script>
+</body></html>
