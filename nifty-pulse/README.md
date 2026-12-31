@@ -19,7 +19,7 @@ Zones: ≥10% below median = Cheap (BUY), within ±10% = Neutral (HOLD / SIP), �
 
 Composite = weighted score (Nifty 50 35%, Midcap 150 20%, Next 50 15%, Smallcap 250 15%, Bank 15%). Combined P/E is the same weighting applied to P/E. Confidence rises with distance from the neutral 50.
 
-## Snapshot 2026-12-29
+## Snapshot 2026-12-30
 
 | Index | P/E | Median | vs median | Score | Marker |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Composite = weighted score (Nifty 50 35%, Midcap 150 20%, Next 50 15%, Smallcap 
 | Nifty Smallcap 250 | 32.12 | 29.1 | 10.4% | 24 | SELL / WAIT |
 | Nifty Bank | 13.89 | 16.07 | -13.6% | 84 | BUY |
 
-**Composite 67/100 · Combined P/E 22.25 · BUY · Confidence 67%**
+**Composite 69/100 · Combined P/E 22.04 · BUY · Confidence 69%**
 
 Update `data.json` with fresh NSE figures and regenerate `index.html` to refresh.
 
