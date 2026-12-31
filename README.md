@@ -5,7 +5,7 @@ to RND and find product oppurtunity
 
 **Dashboard (live): https://senarkit.github.io/AI-Products-RND/nifty-pulse/** · Source: [nifty-pulse/index.html](nifty-pulse/index.html) · Data: [nifty-pulse/data.json](nifty-pulse/data.json) · Method: [nifty-pulse/README.md](nifty-pulse/README.md)
 
-As of 2026-12-29 (NSE close): composite score **67/100**, combined weighted P/E **22.25**, verdict **BUY** (confidence 67%). Large-cap/Bank cheap vs their own medians, midcap neutral, smallcap expensive.
+As of 2026-12-30 (NSE close): composite score **69/100**, combined weighted P/E **22.04**, verdict **BUY** (confidence 69%). Large-cap/Bank cheap vs their own medians, midcap neutral, smallcap expensive.
 
 ```mermaid
 flowchart LR
