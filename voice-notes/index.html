@@ -61,7 +61,7 @@ select,button,label.file{background:#18181b;color:#f4f4f5;border-color:#3f3f46}
 <button id="exp-txt">⬇ TXT</button><button id="exp-md">⬇ MD</button><button id="exp-srt">⬇ SRT</button>
 </div>
 <canvas id="wave" width="840" height="74"></canvas>
-<div class="tabs"><button class="tab active" data-tab="transcript">Transcript</button><button class="tab" data-tab="speakers">Speakers</button><button class="tab" data-tab="details">Details</button></div>
+<div class="tabs"><button class="tab active" data-tab="transcript">Transcript</button><button class="tab" data-tab="speakers">Speakers</button><button class="tab" data-tab="diar">Diarization</button><button class="tab" data-tab="details">Details</button></div>
 <div id="out"><span class="empty">Your words will appear here as you speak. Pick a language, press Start, and talk — or drop in an audio file.</span></div>
 <div class="meta"><span class="chip" id="chip-lang">Language: —</span><span class="chip" id="chip-words">0 words</span><span class="chip">On-device · private</span></div>
 <p id="status">Loading engine…</p><progress id="bar" value="0" max="1" hidden></progress>
@@ -69,6 +69,7 @@ select,button,label.file{background:#18181b;color:#f4f4f5;border-color:#3f3f46}
 </div>
 <footer>Model: <a href="https://huggingface.co/TelegramMessenger/TinyASR">TelegramMessenger/TinyASR</a> (Apache-2.0), INT4 Zipformer packs run via WebAssembly. First use of a language downloads its ~34 MB pack from Hugging Face; after that it works from cache. Transcription quality varies by language and audio quality.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const HF="https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/";
@@ -92,6 +93,12 @@ function render(){const out=$("out");
  if(curTab==="speakers"){
   if(!segments.length){out.innerHTML='<span class="empty">Speaker turns will appear here. Diarization groups speech by voice pitch — best with 2 speakers taking turns.</span>';}
   else out.innerHTML=segments.map(sg=>`<p class="seg"><span class="spk s${sg.spk}">Speaker ${sg.spk}</span> <small>${fmtT(sg.start)}${sg.end!=null?"–"+fmtT(sg.end):""}</small><br>${esc(sg.text)}</p>`).join("");
+ }else if(curTab==="diar"){
+  out.innerHTML=`<p class="seg"><b>How speakers are decided — combined view</b></p>
+  <p class="seg"><b>1 · Heuristic (instant)</b><br>Voice pitch (F0) + spectral-timbre fingerprint per segment, clustered on-device. Fast, no download, but similar voices can merge.</p>
+  <p class="seg"><b>2 · Model (ECAPA-TDNN embedding)</b><br>A 192-number voice embedding from SpeechBrain's ECAPA model (VoxCeleb, Apache-2.0, ~42 MB, downloads once) runs in your browser via ONNX Runtime. Segments are re-clustered by embedding cosine similarity — this is what separates speakers with similar pitch.</p>
+  <p class="seg"><b>3 · Combined (final)</b><br>The Speakers tab and exports use the model assignment when available, falling back to the heuristic until the model loads or for very short segments. Status: ${esc(embStatus)}</p>`+
+  (segments.length?segments.map(sg=>`<p class="seg"><span class="spk s${sg.spk}">Speaker ${sg.spk}</span> <small>${fmtT(sg.start)} · heuristic: Speaker ${sg.hSpk||sg.spk}${sg.mSpk?` · model: Speaker ${sg.mSpk} (sim ${sg.sim!=null?sg.sim.toFixed(2):"—"})`:" · model: pending"}</small><br>${esc(sg.text)}</p>`).join(""):'<p class="seg"><span class="empty">No segments yet — record or transcribe a file first.</span></p>');
  }else if(curTab==="details"){
   const spks=new Set(segments.map(s=>s.spk)).size;
   out.innerHTML=`<p class="seg"><b>Engine</b><br>TinyASR INT4 Zipformer via WebAssembly, fully on-device</p>
@@ -136,7 +143,8 @@ function addSegment(ws){if(!ws.length)return;
   else spk=bi+1;}
  const last=segments[segments.length-1];
  if(last&&last.spk===spk&&(start==null||last.end==null||start-last.end<1.2)){last.text+=" "+text;last.end=end;}
- else segments.push({spk,start,end,text});}
+ else{const sg={spk,hSpk:spk,start,end,text};segments.push(sg);
+  embQueue=embQueue.then(()=>embedSegment(sg));}}
 function startSwitchWatch(){clearInterval(switchTimer);
  switchTimer=setInterval(async()=>{if(!recording||!$("pack").value.startsWith("auto")||recPcm.length<16000*6)return;
   const tail=new Float32Array(recPcm.slice(-16000*4));
@@ -151,6 +159,29 @@ function startSwitchWatch(){clearInterval(switchTimer);
      worker.addEventListener("message",hd);worker.postMessage({type:"model",file,buf},[buf]);});loaded.add(file);}
    worker.postMessage({type:"start",file,lang:d.lang});status("Listening… ("+d.lang+")");}
  },6000);}
+let ortSession=null,embStatus="not loaded yet",speakerEmbs=[],embQueue=Promise.resolve();
+async function ensureEmb(){if(ortSession)return ortSession;
+ embStatus="downloading ECAPA model (~42 MB, once)…";if(curTab==="diar")render();
+ const buf=await fetchBuf("https://huggingface.co/Pawls2theWall/equivl-ecapa-voxceleb-onnx/resolve/main/model_fp16.onnx","speaker model (~42 MB, once)");
+ ort.env.wasm.numThreads=1;
+ ortSession=await ort.InferenceSession.create(buf,{executionProviders:["wasm"]});
+ embStatus="model ready";return ortSession;}
+async function embedSegment(sg){try{
+  if(sg.end==null||sg.start==null||sg.end-sg.start<0.6)return;
+  const sess=await ensureEmb();
+  const a=Math.floor(sg.start*16000),b=Math.min(recPcm.length,Math.floor(sg.end*16000));
+  if(b-a<9600)return;
+  const wave=Float32Array.from(recPcm.slice(a,b));
+  const out=await sess.run({waveform:new ort.Tensor("float32",wave,[1,wave.length])});
+  const emb=Array.from(out.embedding.data);const n=Math.hypot(...emb)||1;const e=emb.map(v=>v/n);
+  let bi=-1,bs=-2;speakerEmbs.forEach((c,i)=>{let d=0;for(let k=0;k<e.length;k++)d+=e[k]*c[k];if(d>bs){bs=d;bi=i;}});
+  if(bi>=0&&bs>0.45){sg.mSpk=bi+1;sg.sim=bs;speakerEmbs[bi]=speakerEmbs[bi].map((v,k)=>(v*3+e[k])/4);
+   const nn=Math.hypot(...speakerEmbs[bi])||1;speakerEmbs[bi]=speakerEmbs[bi].map(v=>v/nn);}
+  else if(speakerEmbs.length<4){speakerEmbs.push(e);sg.mSpk=speakerEmbs.length;sg.sim=1;}
+  else{sg.mSpk=bi+1;sg.sim=bs;}
+  sg.spk=sg.mSpk;embStatus="model ready · "+speakerEmbs.length+" speaker profile"+(speakerEmbs.length===1?"":"s");
+  render();
+ }catch(err){embStatus="model unavailable ("+err.message+") — heuristic only";}}
 function status(s){$("status").textContent=s}
 async function gunzip(buf){const b=new Uint8Array(buf,0,2);if(b[0]!==0x1f||b[1]!==0x8b)return buf;
  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
@@ -216,7 +247,7 @@ $("file").onchange=async e=>{const f=e.target.files[0];if(!f||!ready)return;
  const ac=new AudioContext();const buf=await ac.decodeAudioData(await f.arrayBuffer());
  const mono=new Float32Array(buf.length);
  for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<buf.length;i++)mono[i]+=d[i]/buf.numberOfChannels;}
- const pcm=resample16k(mono,buf.sampleRate);recPcm=pcm;segments=[];speakerPitches=[];speakerFeats=[];speakerFeats=[];let{file,lang}=pack();
+ const pcm=resample16k(mono,buf.sampleRate);recPcm=pcm;segments=[];speakerPitches=[];speakerFeats=[];speakerEmbs=[];speakerFeats=[];let{file,lang}=pack();
  if($("pack").value.startsWith("auto")){const head=new Float32Array(pcm.subarray(0,16000*20));
   const d=await new Promise(res=>{const hd=e=>{if(e.data.type==="detected"){worker.removeEventListener("message",hd);res(e.data);}};worker.addEventListener("message",hd);worker.postMessage({type:"detect",x:head,cands:$("pack").value.split(":")[1]||"en,hi,bn"},[head.buffer]);});
   lang=AUTO[d.lang]?d.lang:"en";file=AUTO[lang];$("chip-lang").textContent="Language: "+lang+" ("+Math.round((d.p||0)*100)+"%)";}
@@ -230,7 +261,7 @@ $("exp-txt").onclick=()=>download("voice-notes.txt",segments.length?segments.map
 $("exp-md").onclick=()=>download("voice-notes.md","# Voice Notes transcript\n\n"+(segments.length?segments.map(s=>`**Speaker ${s.spk}** (${fmtT(s.start)}): ${s.text}`).join("\n\n"):committed.map(w=>w.text).join(" "))+"\n","text/markdown");
 $("exp-srt").onclick=()=>download("voice-notes.srt",segments.map((s,i)=>`${i+1}\n${srtT(s.start)} --> ${srtT(s.end??(s.start||0)+2)}\nSpeaker ${s.spk}: ${s.text}\n`).join("\n"),"text/plain");
 $("copy").onclick=()=>{navigator.clipboard.writeText(committed.map(w=>w.text).join(" "));status("Copied to clipboard.");};
-$("clear").onclick=()=>{committed=[];openW=[];tailW=[];segments=[];speakerPitches=[];speakerFeats=[];speakerFeats=[];recPcm=[];render();status("Cleared.");};
+$("clear").onclick=()=>{committed=[];openW=[];tailW=[];segments=[];speakerPitches=[];speakerFeats=[];speakerEmbs=[];speakerFeats=[];recPcm=[];render();status("Cleared.");};
 boot().catch(err=>status("Could not start: "+err.message));
 </script>
 <script id="worker-src" type="text/plain">
