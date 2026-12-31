@@ -3,7 +3,7 @@ to RND and find product oppurtunity
 
 ## 📈 Nifty Pulse — should you invest today?
 
-**Dashboard (live, after enabling GitHub Pages): https://senarkit.github.io/AI-Products-RND/nifty-pulse/** · Source: [nifty-pulse/index.html](nifty-pulse/index.html) · Data: [nifty-pulse/data.json](nifty-pulse/data.json) · Method: [nifty-pulse/README.md](nifty-pulse/README.md)
+**Dashboard (live): https://senarkit.github.io/AI-Products-RND/nifty-pulse/** · Source: [nifty-pulse/index.html](nifty-pulse/index.html) · Data: [nifty-pulse/data.json](nifty-pulse/data.json) · Method: [nifty-pulse/README.md](nifty-pulse/README.md)
 
 As of 2026-12-29 (NSE close): composite score **67/100**, combined weighted P/E **22.25**, verdict **BUY** (confidence 67%). Large-cap/Bank cheap vs their own medians, midcap neutral, smallcap expensive.
 
@@ -22,3 +22,7 @@ flowchart LR
 ## Enable GitHub Pages
 
 Repo **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `nifty-pulse`, folder: `/ (root)` → Save.** After a minute the dashboard is live at https://senarkit.github.io/AI-Products-RND/nifty-pulse/
+
+## Hosting
+
+This `prod-hosting` branch is the GitHub Pages source for AI-Products-RND. Each project lives in its own folder and gets its own URL under https://senarkit.github.io/AI-Products-RND/ — e.g. `nifty-pulse/` → https://senarkit.github.io/AI-Products-RND/nifty-pulse/. New projects are built on their own branches, then their folder is added here to go live.
