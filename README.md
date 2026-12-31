@@ -1,2 +1,24 @@
 # AI-Products-RND
 to RND and find product oppurtunity
+
+## 📈 Nifty Pulse — should you invest today?
+
+**Dashboard (live, after enabling GitHub Pages): https://senarkit.github.io/AI-Products-RND/nifty-pulse/** · Source: [nifty-pulse/index.html](nifty-pulse/index.html) · Data: [nifty-pulse/data.json](nifty-pulse/data.json) · Method: [nifty-pulse/README.md](nifty-pulse/README.md)
+
+As of 2026-12-29 (NSE close): composite score **67/100**, combined weighted P/E **22.25**, verdict **BUY** (confidence 67%). Large-cap/Bank cheap vs their own medians, midcap neutral, smallcap expensive.
+
+```mermaid
+flowchart LR
+    PE["Index P/E vs own median"] --> S["Score 0-100 per index"]
+    S --> C["Weighted composite"]
+    C --> V{"Verdict"}
+    V -->|"65+"| B["BUY"]
+    V -->|"40-64"| H["HOLD / invest in parts"]
+    V -->|"<40"| W["SELL / WAIT"]
+```
+
+*Educational tool, not investment advice.*
+
+## Enable GitHub Pages
+
+Repo **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `nifty-pulse`, folder: `/ (root)` → Save.** After a minute the dashboard is live at https://senarkit.github.io/AI-Products-RND/nifty-pulse/
