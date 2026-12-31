@@ -54,3 +54,17 @@ Update `data.json` with fresh NSE figures and regenerate `index.html` to refresh
 | Sector | Nifty IT | 19.38 | 26.92 | 100 | BUY |
 | Sector | Nifty FMCG | 33.39 | 41.22 | 97 | BUY |
 | Sector | Nifty Pharma | 50.99 | 34.92 | 0 | SELL / WAIT |
+
+## Data sources (transparency)
+
+P/E, P/B and dividend-yield values are NSE's published index valuation figures at the close shown in `data.json` (`as_of`). They were cross-checked across the public pages below, which republish NSE's daily index file; historical medians come from the median/percentile pages listed.
+
+| Data | Source |
+|---|---|
+| All core + extended index P/E, P/B, dividend yield (30 Dec 2026 close) | [Fundnama — NSE index valuations](https://fundnama.in/valuations) |
+| Nifty 50 / Next 50 / Bank medians & percentiles | [Strota — Nifty P/E ratio](https://strota.in/nifty-pe-ratio) |
+| Core index medians (since 2021) cross-check | [Integrato — Nifty P/E ratio](https://integrato.in/market-analysis/nifty-pe-ratio) |
+| Nifty Smallcap 500 P/E (not in Fundnama list) | [Plenitude — indices](https://www.plenitude.co.in/pages/indices) |
+| Nifty 50 P/E history cross-check | [Chartmine — Nifty P/E](https://chartmine.ai/nifty-pe-ratio/) |
+
+Sector medians (IT, FMCG, Pharma) were derived from reported deviation vs 5-year average and are approximate. Nifty Smallcap250 Quality 50 has no reliable median yet, so it is shown unscored.
