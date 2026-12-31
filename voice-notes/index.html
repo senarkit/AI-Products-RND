@@ -3,7 +3,7 @@
 <style>*{box-sizing:border-box}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#0f172a;min-height:100vh;background:radial-gradient(900px 480px at 12% -10%,#fde68aaa,transparent 60%),radial-gradient(820px 440px at 92% 0%,#a5f3fc99,transparent 55%),linear-gradient(180deg,#f8fafc,#eef2f7)}
 main{max-width:900px;margin:auto;padding:48px 22px}h1{font-size:42px;letter-spacing:-.02em;margin:0}.sub{color:#64748b;margin:8px 0 28px;line-height:1.6}
 .panel{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);border:1px solid #e2e8f0;border-radius:22px;padding:22px;box-shadow:0 10px 32px rgba(15,23,42,.07)}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}select,button,label.file{font:inherit;border-radius:14px;padding:12px 16px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}select,button,label.file{font:inherit;max-width:100%;min-width:0;border-radius:14px;padding:12px 16px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
 button.primary{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700}button.primary.rec{background:#dc2626;border-color:#dc2626}button:disabled{opacity:.5;cursor:default}
 #status{color:#475569;font-size:14px;margin:16px 0 0;min-height:20px}progress{width:100%;height:10px;margin-top:10px}
 canvas{width:100%;height:74px;display:block;margin:18px 0 4px}
@@ -21,7 +21,7 @@ button.primary.rec{background:linear-gradient(135deg,#dc2626,#f97316);animation:
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
 #out{border-radius:20px;background:rgba(255,255,255,.85);box-shadow:inset 0 2px 10px rgba(15,23,42,.05)}
 .chip{background:#eef2ff;color:#3730a3}
-@media(max-width:640px){h1{font-size:38px}.row>*{flex:1 1 auto;text-align:center}}
+@media(max-width:640px){h1{font-size:38px}.row>*{flex:1 1 100%;max-width:100%;text-align:center}select{width:100%;text-overflow:ellipsis}}
 body{background:radial-gradient(1000px 520px at 8% -12%,#7c2d12aa,transparent 58%),radial-gradient(900px 500px at 95% -5%,#155e7599,transparent 55%),radial-gradient(700px 500px at 50% 110%,#4c1d9577,transparent 60%),linear-gradient(180deg,#09090b,#111827);color:#f4f4f5}
 .sub{color:#a1a1aa}.panel{background:rgba(24,24,27,.78);border-color:#27272a;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 select,button,label.file{background:#18181b;color:#f4f4f5;border-color:#3f3f46}
@@ -39,7 +39,7 @@ select,button,label.file{background:#18181b;color:#f4f4f5;border-color:#3f3f46}
 <div class="panel">
 <div class="row">
 <select id="pack" aria-label="Language pack">
-<option value="auto:en,hi,bn" selected>✨ Auto · English / Hindi / Bengali (your mix)</option>
+<option value="auto:en,hi,bn" selected>✨ Auto · English / Hindi / Bengali</option>
 <option value="auto:en,hi,bn,mr,ur,gu,pa,ta,te,kn,ml,or,as">✨ Auto · Indian languages</option>
 <option value="auto:en,hi,bn,es,fr,de,ar,ja,ko,zh">✨ Auto · World languages</option>
 <option value="en-ru-uk.tzf|en">English</option>
@@ -58,6 +58,7 @@ select,button,label.file{background:#18181b;color:#f4f4f5;border-color:#3f3f46}
 <label class="file">📁 Transcribe a file<input id="file" type="file" accept="audio/*,video/*" hidden></label>
 <button id="copy">Copy text</button>
 <button id="clear">Clear</button>
+<button id="exp-txt">⬇ TXT</button><button id="exp-md">⬇ MD</button><button id="exp-srt">⬇ SRT</button>
 </div>
 <canvas id="wave" width="840" height="74"></canvas>
 <div class="tabs"><button class="tab active" data-tab="transcript">Transcript</button><button class="tab" data-tab="speakers">Speakers</button><button class="tab" data-tab="details">Details</button></div>
@@ -71,11 +72,11 @@ select,button,label.file{background:#18181b;color:#f4f4f5;border-color:#3f3f46}
 <script>
 const $=id=>document.getElementById(id);
 const HF="https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/";
-let worker,ready=false,loaded=new Set(),recording=false,stream,ctx,node,committed=[],openW=[],tailW=[],audioURL=null,autoBuf=[],autoDone=false,segments=[],recPcm=[],recStart=0,speakerPitches=[];
+let worker,ready=false,loaded=new Set(),recording=false,stream,ctx,node,committed=[],openW=[],tailW=[],audioURL=null,autoBuf=[],autoDone=false,curLang=null,switchTimer=null,segments=[],recPcm=[],recStart=0,speakerPitches=[];speakerFeats=[];
 const AUTO={"en":"en-ru-uk.tzf","hi":"hi-mr-ur.tzf","mr":"hi-mr-ur.tzf","ur":"hi-mr-ur.tzf","bn":"bn.tzf","gu":"gu-bn-pa-si-or-as.tzf","pa":"gu-bn-pa-si-or-as.tzf","or":"gu-bn-pa-si-or-as.tzf","as":"gu-bn-pa-si-or-as.tzf","ta":"ta-te-kn-ml.tzf","te":"ta-te-kn-ml.tzf","kn":"ta-te-kn-ml.tzf","ml":"ta-te-kn-ml.tzf","es":"en-es-it-pt.tzf","fr":"fr-de.tzf","de":"fr-de.tzf","ar":"ar.tzf","ja":"ja.tzf","ko":"ko.tzf","zh":"zh.tzf"};
 async function detectAndStart(){const total=autoBuf.reduce((a,c)=>a+c.length,0);const all=new Float32Array(total);let o=0;for(const c of autoBuf){all.set(c,o);o+=c.length;}
  const lang=await new Promise(res=>{const hd=e=>{if(e.data.type==="detected"){worker.removeEventListener("message",hd);res(e.data);}};worker.addEventListener("message",hd);const copy=new Float32Array(all);worker.postMessage({type:"detect",x:copy,cands:$("pack").value.split(":")[1]||"en,hi,bn"},[copy.buffer]);});
- const code=AUTO[lang.lang]?lang.lang:"en";$("chip-lang").textContent="Language: "+code+" ("+Math.round((lang.p||0)*100)+"%)";
+ const code=AUTO[lang.lang]?lang.lang:"en";curLang=code;startSwitchWatch();$("chip-lang").textContent="Language: "+code+" ("+Math.round((lang.p||0)*100)+"%)";
  status("Detected "+code+" — loading its pack if needed…");
  const file=AUTO[code];
  if(!loaded.has(file)){const buf=await fetchBuf(HF+file+".gz","language pack (~34 MB, once)");await new Promise(res=>{const hd=e=>{if(e.data.type==="loaded"&&e.data.file===file){worker.removeEventListener("message",hd);res();}};worker.addEventListener("message",hd);worker.postMessage({type:"model",file,buf},[buf]);});loaded.add(file);}
@@ -97,7 +98,7 @@ function render(){const out=$("out");
   <p class="seg"><b>Language</b><br>${esc($("chip-lang").textContent.replace("Language: ",""))} · mode: ${esc($("pack").selectedOptions[0].textContent)}</p>
   <p class="seg"><b>Session</b><br>${committed.length} words · ${segments.length} speaker turns · ${spks} speaker${spks===1?"":"s"} detected</p>
   <p class="seg"><b>Privacy</b><br>Audio is processed in this tab only. Language packs download once from Hugging Face and cache in your browser.</p>
-  <p class="seg"><b>Diarization</b><br>Voice-pitch clustering per speech segment (heuristic, on-device). Works best when speakers have distinct pitch and take turns; overlapping speech is assigned to one speaker.</p>`;
+  <p class="seg"><b>Diarization</b><br>Pitch + spectral-timbre clustering per speech segment (on-device), so speakers with similar pitch can still separate by voice colour. Overlapping speech is assigned to one speaker.</p>`;
  }else{
   if(!committed.length&&!openW.length&&!tailW.length){out.innerHTML='<span class="empty">Your words will appear here as you speak.</span>';}
   else out.innerHTML=wordsHTML(committed,true)+(openW.length?" "+wordsHTML(openW):"")+(tailW.length?` <span class="tail">${wordsHTML(tailW)}</span>`:"");
@@ -111,16 +112,45 @@ function pitchOf(a,b){ // median F0 via autocorrelation on the recorded slice
  let bestLag=0,best=0;for(let lag=40;lag<320;lag++){let sum=0;for(let i=0;i<frame.length-lag;i+=2)sum+=frame[i]*frame[i+lag];
   if(sum>best){best=sum;bestLag=lag;}}
  return bestLag?16000/bestLag:null;}
+function specFeat(a,b){const all=recPcm;if(!all.length||a==null)return null;
+ const s=Math.max(0,Math.floor(a*16000)),e=Math.min(all.length,Math.floor((b??a+1)*16000));
+ if(e-s<1600)return null;const frame=all.slice(s,Math.min(e,s+16000));
+ const bands=[150,300,500,800,1200,1800,2600,3800],out=[];
+ for(const f of bands){const w=2*Math.PI*f/16000,c=Math.cos(w),coef=2*c;let s1=0,s2=0;
+  for(let i=0;i<frame.length;i+=2){const s0=frame[i]+coef*s1-s2;s2=s1;s1=s0;}
+  out.push(Math.log(1+s1*s1+s2*s2-coef*s1*s2));}
+ const mean=out.reduce((x,y)=>x+y,0)/out.length;const v=out.map(x=>x-mean);
+ const n=Math.hypot(...v)||1;return v.map(x=>x/n);}
 function addSegment(ws){if(!ws.length)return;
  const text=ws.map(w=>w.text).join(" ");const start=ws[0].start,end=ws[ws.length-1].end;
- const f0=pitchOf(start,end);let spk=1;
- if(f0){let bi=-1,bd=1e9;speakerPitches.forEach((p,i)=>{const d=Math.abs(Math.log(f0/p));if(d<bd){bd=d;bi=i;}});
-  if(bi>=0&&bd<0.22){spk=bi+1;speakerPitches[bi]=(speakerPitches[bi]*3+f0)/4;}
-  else if(speakerPitches.length<4){speakerPitches.push(f0);spk=speakerPitches.length;}
+ const f0=pitchOf(start,end),feat=specFeat(start,end);let spk=1;
+ if(f0||feat){let bi=-1,bd=1e9;
+  speakerPitches.forEach((p,i)=>{let d=0;
+   if(f0&&p)d+=Math.abs(Math.log(f0/p))*1.4;
+   if(feat&&speakerFeats[i]){let dot=0;for(let k=0;k<feat.length;k++)dot+=feat[k]*speakerFeats[i][k];d+=(1-dot)*1.6;}
+   if(d<bd){bd=d;bi=i;}});
+  if(bi>=0&&bd<0.42){spk=bi+1;if(f0&&speakerPitches[bi])speakerPitches[bi]=(speakerPitches[bi]*3+f0)/4;
+   if(feat&&speakerFeats[bi]){speakerFeats[bi]=speakerFeats[bi].map((v,k)=>(v*3+feat[k])/4);
+    const n=Math.hypot(...speakerFeats[bi])||1;speakerFeats[bi]=speakerFeats[bi].map(v=>v/n);}}
+  else if(speakerPitches.length<4){speakerPitches.push(f0);speakerFeats.push(feat);spk=speakerPitches.length;}
   else spk=bi+1;}
  const last=segments[segments.length-1];
  if(last&&last.spk===spk&&(start==null||last.end==null||start-last.end<1.2)){last.text+=" "+text;last.end=end;}
  else segments.push({spk,start,end,text});}
+function startSwitchWatch(){clearInterval(switchTimer);
+ switchTimer=setInterval(async()=>{if(!recording||!$("pack").value.startsWith("auto")||recPcm.length<16000*6)return;
+  const tail=new Float32Array(recPcm.slice(-16000*4));
+  const d=await new Promise(res=>{const hd=e=>{if(e.data.type==="detected"){worker.removeEventListener("message",hd);res(e.data);}};
+   worker.addEventListener("message",hd);worker.postMessage({type:"detect",x:tail,cands:$("pack").value.split(":")[1]||"en,hi,bn"},[tail.buffer]);});
+  if(d.lang&&d.lang!==curLang&&(d.p||0)>0.62&&AUTO[d.lang]){
+   curLang=d.lang;const file=AUTO[d.lang];
+   $("chip-lang").textContent="Language: "+d.lang+" ("+Math.round(d.p*100)+"%)";
+   status("Language switched to "+d.lang+" — loading pack if needed…");
+   if(!loaded.has(file)){const buf=await fetchBuf(HF+file+".gz","language pack (~34 MB, once)");
+    await new Promise(res=>{const hd=e=>{if(e.data.type==="loaded"&&e.data.file===file){worker.removeEventListener("message",hd);res();}};
+     worker.addEventListener("message",hd);worker.postMessage({type:"model",file,buf},[buf]);});loaded.add(file);}
+   worker.postMessage({type:"start",file,lang:d.lang});status("Listening… ("+d.lang+")");}
+ },6000);}
 function status(s){$("status").textContent=s}
 async function gunzip(buf){const b=new Uint8Array(buf,0,2);if(b[0]!==0x1f||b[1]!==0x8b)return buf;
  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
@@ -163,7 +193,7 @@ function resample16k(input,rate){if(rate===16000)return input;const ratio=rate/1
  for(let i=0;i<out.length;i++){const j=i*ratio,k=Math.floor(j);out[i]=input[k]+(input[k+1]-input[k])*(j-k);}return out;}
 $("rec").onclick=async()=>{if(!ready)return;
  if(recording){recording=false;node?.disconnect();stream?.getTracks().forEach(t=>t.stop());ctx?.close();
-  worker.postMessage({type:"stop"});$("rec").textContent="● Start speaking";$("rec").classList.remove("rec");return;}
+  clearInterval(switchTimer);worker.postMessage({type:"stop"});$("rec").textContent="● Start speaking";$("rec").classList.remove("rec");return;}
  const auto=$("pack").value.startsWith("auto");
  if(!auto){try{await ensureModel();}catch(err){status("Error: "+err.message);return;}
  const{file,lang}=pack();$("chip-lang").textContent="Language: "+lang;
@@ -186,15 +216,21 @@ $("file").onchange=async e=>{const f=e.target.files[0];if(!f||!ready)return;
  const ac=new AudioContext();const buf=await ac.decodeAudioData(await f.arrayBuffer());
  const mono=new Float32Array(buf.length);
  for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<buf.length;i++)mono[i]+=d[i]/buf.numberOfChannels;}
- const pcm=resample16k(mono,buf.sampleRate);recPcm=pcm;segments=[];speakerPitches=[];let{file,lang}=pack();
+ const pcm=resample16k(mono,buf.sampleRate);recPcm=pcm;segments=[];speakerPitches=[];speakerFeats=[];speakerFeats=[];let{file,lang}=pack();
  if($("pack").value.startsWith("auto")){const head=new Float32Array(pcm.subarray(0,16000*20));
   const d=await new Promise(res=>{const hd=e=>{if(e.data.type==="detected"){worker.removeEventListener("message",hd);res(e.data);}};worker.addEventListener("message",hd);worker.postMessage({type:"detect",x:head,cands:$("pack").value.split(":")[1]||"en,hi,bn"},[head.buffer]);});
   lang=AUTO[d.lang]?d.lang:"en";file=AUTO[lang];$("chip-lang").textContent="Language: "+lang+" ("+Math.round((d.p||0)*100)+"%)";}
  if(!loaded.has(file)){const b=await fetchBuf(HF+file+".gz","language pack (~34 MB, once)");await new Promise(res=>{const hd=e=>{if(e.data.type==="loaded"&&e.data.file===file){worker.removeEventListener("message",hd);res();}};worker.addEventListener("message",hd);worker.postMessage({type:"model",file,buf:b},[b]);});loaded.add(file);}
  committed=[];openW=[];tailW=[];render();
  worker.postMessage({type:"file",file,lang,x:pcm},[pcm.buffer]);};
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();}
+function srtT(s){s=Math.max(0,s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60),ms=Math.floor((s%1)*1000);
+ return [h,m,x].map(v=>String(v).padStart(2,"0")).join(":")+","+String(ms).padStart(3,"0");}
+$("exp-txt").onclick=()=>download("voice-notes.txt",segments.length?segments.map(s=>`Speaker ${s.spk}: ${s.text}`).join("\n\n"):committed.map(w=>w.text).join(" "),"text/plain");
+$("exp-md").onclick=()=>download("voice-notes.md","# Voice Notes transcript\n\n"+(segments.length?segments.map(s=>`**Speaker ${s.spk}** (${fmtT(s.start)}): ${s.text}`).join("\n\n"):committed.map(w=>w.text).join(" "))+"\n","text/markdown");
+$("exp-srt").onclick=()=>download("voice-notes.srt",segments.map((s,i)=>`${i+1}\n${srtT(s.start)} --> ${srtT(s.end??(s.start||0)+2)}\nSpeaker ${s.spk}: ${s.text}\n`).join("\n"),"text/plain");
 $("copy").onclick=()=>{navigator.clipboard.writeText(committed.map(w=>w.text).join(" "));status("Copied to clipboard.");};
-$("clear").onclick=()=>{committed=[];openW=[];tailW=[];segments=[];speakerPitches=[];recPcm=[];render();status("Cleared.");};
+$("clear").onclick=()=>{committed=[];openW=[];tailW=[];segments=[];speakerPitches=[];speakerFeats=[];speakerFeats=[];recPcm=[];render();status("Cleared.");};
 boot().catch(err=>status("Could not start: "+err.message));
 </script>
 <script id="worker-src" type="text/plain">
