@@ -31,10 +31,11 @@ const DATA = [
 ```
 
 The page renders navigation, counts, search and answer reveal automatically
-from this data. Current content: 5 categories, 50 subcategories
+from this data. Current content: 8 categories, 79 subcategories
 (LLM Core; Prompting & Output; RAG & Vector DBs; AI Agents & Safety;
-Fine Tuning & Evals), each with a paragraph explanation and 3 questions
-with model answers — 150 Q&A in total.
+Fine-Tuning & Adaptation; Evals & Quality; Production AI;
+Model Governance), each with a paragraph explanation and 3 questions
+with model answers — 237 Q&A in total.
 
 Static page, no build step, no external dependencies. Built on the
 `ai-interview` branch; the `ai-interview/` folder is copied to the
