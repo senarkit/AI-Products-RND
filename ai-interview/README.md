@@ -31,8 +31,10 @@ const DATA = [
 ```
 
 The page renders navigation, counts, search and answer reveal automatically
-from this data. Categories/subcategories are being filled in from Arkit's
-list; the current entry is a marked sample showing the format.
+from this data. Current content: 5 categories, 50 subcategories
+(LLM Core; Prompting & Output; RAG & Vector DBs; AI Agents & Safety;
+Fine Tuning & Evals), each with a paragraph explanation and 3 questions
+with model answers — 150 Q&A in total.
 
 Static page, no build step, no external dependencies. Built on the
 `ai-interview` branch; the `ai-interview/` folder is copied to the
