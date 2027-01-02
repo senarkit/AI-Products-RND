@@ -19,6 +19,12 @@ flowchart LR
 
 *Educational tool, not investment advice.*
 
+## 🧠 AI Interview Questions — concept prep
+
+**Live: https://senarkit.github.io/AI-Products-RND/ai-interview/** · Source: [ai-interview/index.html](ai-interview/index.html) · Method: [ai-interview/README.md](ai-interview/README.md)
+
+Concept preparation by category: each subcategory explained in a paragraph, followed by interview questions with reveal-able answers, plus search. Built on the `ai-interview` branch; content is data-driven from one `DATA` array in the page.
+
 ## Enable GitHub Pages
 
 Repo **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `nifty-pulse`, folder: `/ (root)` → Save.** After a minute the dashboard is live at https://senarkit.github.io/AI-Products-RND/nifty-pulse/
