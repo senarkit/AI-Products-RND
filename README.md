@@ -23,7 +23,7 @@ flowchart LR
 
 **Live: https://senarkit.github.io/AI-Products-RND/ai-interview/** · Source: [ai-interview/index.html](ai-interview/index.html) · Method: [ai-interview/README.md](ai-interview/README.md)
 
-Concept preparation by category: each subcategory explained in a paragraph, followed by interview questions with reveal-able answers, plus search. Built on the `ai-interview` branch; content is data-driven from one `DATA` array in the page.
+Concept preparation across 8 categories (LLM Core; Prompting & Output; RAG & Vector DBs; AI Agents & Safety; Fine-Tuning & Adaptation; Evals & Quality; Production AI; Model Governance): 79 subcategories, each explained in a paragraph and followed by 3 interview questions with reveal-able answers (237 Q&A), plus search. Built on the `ai-interview` branch; content is data-driven from one `DATA` array in the page.
 
 ## Enable GitHub Pages
 
