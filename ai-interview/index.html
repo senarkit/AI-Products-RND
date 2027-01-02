@@ -39,22 +39,64 @@ details[open] summary::before{content:"▾ "}
 .hidden{display:none}
 footer{color:#94a3b8;margin-top:40px;font-size:13px;line-height:1.6}
 footer a{color:#16a34a}
+.nav-sep{border-top:1px solid #e2e8f0;margin:6px 2px}
+.drill-card{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:1px solid #e2e8f0;border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 6px 24px rgba(15,23,42,.06)}
+.drill-card h3{margin:0 0 8px;font-size:19px}
+.drill-meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.drill-card audio{width:100%;margin:6px 0 4px}
+.drill-status{font-size:13px;color:#64748b;min-height:18px;margin:2px 0 8px}
+.drill-status button{font:inherit;font-size:13px;font-weight:700;color:#16a34a;background:none;border:none;cursor:pointer;padding:0}
+.drill-topics{margin:8px 0 0;padding-left:22px;color:#334155;line-height:1.7}
+.topbar,.drawer,.drawer-backdrop{display:none}
 @media(max-width:760px){
-  main{padding:30px 16px 48px}h1{font-size:31px}
+  main{padding:22px 16px 48px}h1{font-size:31px}
   .layout{grid-template-columns:1fr}
-  nav{position:static;flex-direction:row;flex-wrap:wrap}
-  nav button{flex:1 1 auto;text-align:center;padding:10px 12px}
-  nav button small{display:none}
-  .sub-card{padding:18px}
+  nav#nav{display:none}
+  .sub-card,.drill-card{padding:18px}
+  .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;
+    padding:10px 14px;background:rgba(248,250,252,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid #e2e8f0}
+  .topbar .tb-title{font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar button{font:inherit;font-weight:700;cursor:pointer;border:1px solid #e2e8f0;
+    background:rgba(255,255,255,.92);border-radius:12px;padding:9px 13px;color:#0f172a}
+  .topbar button:active{transform:scale(.97)}
+  .drawer-backdrop{display:block;position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);
+    opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .drawer{display:flex;flex-direction:column;gap:8px;position:fixed;top:0;left:0;z-index:60;
+    width:min(84vw,320px);height:100dvh;overflow-y:auto;padding:18px 16px 28px;
+    background:#f8fafc;box-shadow:18px 0 44px rgba(15,23,42,.22);
+    transform:translateX(-105%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s}
+  body.drawer-open{overflow:hidden}
+  body.drawer-open .drawer{transform:translateX(0);visibility:visible;transition:transform .28s ease}
+  body.drawer-open .drawer-backdrop{opacity:1;pointer-events:auto}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .drawer-head strong{font-size:17px;letter-spacing:-.01em}
+  .drawer-head button{font:inherit;font-size:20px;line-height:1;cursor:pointer;border:1px solid #e2e8f0;
+    background:#fff;border-radius:10px;width:38px;height:38px;color:#334155}
+  .drawer button.nav-item{font:inherit;text-align:left;padding:13px 16px;border-radius:14px;
+    border:1px solid #e2e8f0;background:rgba(255,255,255,.92);cursor:pointer;font-weight:600;color:#334155}
+  .drawer button.nav-item.active{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;border-color:transparent}
+  .drawer button.nav-item small{display:block;font-weight:500;opacity:.75;font-size:12px;margin-top:2px}
 }
 </style>
 </head>
 <body>
+<header class="topbar">
+  <button id="menuBtn" aria-label="Open categories menu" aria-expanded="false" aria-controls="drawer">☰</button>
+  <span class="tb-title">🧠 AI Interview Questions</span>
+  <button id="drillsBtn">🎧 Drills</button>
+</header>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Categories menu" aria-hidden="true">
+  <div class="drawer-head"><strong>Categories</strong><button id="drawerClose" aria-label="Close menu">×</button></div>
+  <div id="drawerNav" style="display:flex;flex-direction:column;gap:8px"></div>
+</aside>
 <main>
 <h1>🧠 AI Interview Questions</h1>
-<p class="sub">Concept preparation, organised by category. Each subcategory gets a one-paragraph explanation first, then interview questions with answers you reveal when you're ready — read the concept, try the question out loud, then check yourself.</p>
+<p class="sub">Concept preparation, organised by category. Each subcategory gets a one-paragraph explanation first, then interview questions with answers you reveal when you're ready — read the concept, try the question out loud, then check yourself. Prefer listening? Open <strong>🎧 Voice Drills</strong> in the menu.</p>
 <div class="stats" id="stats"></div>
-<input class="search" id="search" type="search" placeholder="🔎 Search concepts and questions…" aria-label="Search concepts and questions">
+<input class="search" id="search" type="search" placeholder="🔎 Search concepts, questions and voice drills…" aria-label="Search concepts, questions and voice drills">
 <div class="layout">
   <nav id="nav" aria-label="Categories"></nav>
   <div id="content"></div>
@@ -1559,9 +1601,42 @@ const DATA = [
 ];
 /* ============================ END DATA ============================ */
 
+/* =====================================================================
+   DRILLS — voice drills, one entry per drill. To add a drill:
+   1. Re-encode the mp3 small for speech (mono, 64 kbps is plenty):
+        ffmpeg -i in.mp3 -ac 1 -ar 24000 -b:a 64k drill-N.mp3
+   2. Base64 it into a text file next to this page (the GitHub push
+      route is UTF-8 text only, so audio ships as encoded text and
+      the page decodes it into a playable blob — no expiring links):
+        base64 -w 76 drill-N.mp3 > drills/drill-N-<slug>.mp3.b64.txt
+   3. Add an entry below pointing `audio` at that file. Copy the same
+      file + entry to the prod-hosting copy, then push both branches.
+   ===================================================================== */
+const DRILLS = [
+  {
+    title: "AI Interview Drill 1: Evals, Production and Governance",
+    date: "2 Jan 2027",
+    duration: "5:45",
+    description: "Five questions from the Evals & Quality, Production AI and Model Governance categories. Answer each one in your head (or out loud) before the strong answer plays.",
+    topics: [
+      "RAG regression — catching quality drops before users do",
+      "Provider outage — fallbacks when your model API goes down",
+      "TTFT vs total latency — what users actually feel",
+      "Governance & audit — proving what the system did, and why",
+      "When NOT to use agents — choosing the simpler design"
+    ],
+    audio: "drills/drill-1-evals-production-governance.mp3.b64.txt",
+    mime: "audio/mpeg"
+  }
+];
+/* ============================ END DRILLS ============================ */
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeCat = 0;
+let view = location.hash === "#voice-drills" ? "drills" : "concepts";
+let renderedKey = "";
+const drillAudioCache = new Map();
 
 function totals() {
   let subs = 0, qs = 0;
@@ -1574,16 +1649,114 @@ function renderStats() {
   $("stats").innerHTML =
     `<span class="chip">${t.cats} categor${t.cats === 1 ? "y" : "ies"}</span>` +
     `<span class="chip blue">${t.subs} subcategories</span>` +
-    `<span class="chip">${t.qs} questions</span>`;
+    `<span class="chip">${t.qs} questions</span>` +
+    `<span class="chip blue">🎧 ${DRILLS.length} voice drill${DRILLS.length === 1 ? "" : "s"}</span>`;
+}
+
+function navHTML() {
+  const cats = DATA.map((c, i) => {
+    const n = (c.subcategories || []).length;
+    const q = (c.subcategories || []).reduce((a, s) => a + (s.questions || []).length, 0);
+    const active = view === "concepts" && i === activeCat;
+    return `<button data-cat="${i}" class="nav-item ${active ? "active" : ""}">${esc(c.category)}<small>${n} subcategories · ${q} questions</small></button>`;
+  }).join("");
+  const drills = `<div class="nav-sep"></div>` +
+    `<button data-drills="1" class="nav-item ${view === "drills" ? "active" : ""}">🎧 Voice Drills<small>${DRILLS.length} audio drill${DRILLS.length === 1 ? "" : "s"} · listen &amp; answer</small></button>`;
+  return cats + drills;
+}
+
+function bindNav(container) {
+  container.querySelectorAll("button[data-cat]").forEach(b => b.onclick = () => selectView("concepts", +b.dataset.cat));
+  container.querySelectorAll("button[data-drills]").forEach(b => b.onclick = () => selectView("drills"));
 }
 
 function renderNav() {
-  $("nav").innerHTML = DATA.map((c, i) => {
-    const n = (c.subcategories || []).length;
-    const q = (c.subcategories || []).reduce((a, s) => a + (s.questions || []).length, 0);
-    return `<button data-i="${i}" class="${i === activeCat ? "active" : ""}">${esc(c.category)}<small>${n} subcategories · ${q} questions</small></button>`;
-  }).join("");
-  $("nav").querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = +b.dataset.i; $("search").value = ""; render(); });
+  $("nav").innerHTML = navHTML();
+  $("drawerNav").innerHTML = navHTML();
+  bindNav($("nav"));
+  bindNav($("drawerNav"));
+}
+
+function selectView(nextView, catIndex) {
+  const wasDrawerOpen = document.body.classList.contains("drawer-open");
+  view = nextView;
+  if (typeof catIndex === "number") activeCat = catIndex;
+  $("search").value = "";
+  history.replaceState(null, "", view === "drills" ? "#voice-drills" : location.pathname + location.search);
+  closeDrawer();
+  render();
+  if (wasDrawerOpen) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openDrawer() {
+  document.body.classList.add("drawer-open");
+  $("drawer").setAttribute("aria-hidden", "false");
+  $("menuBtn").setAttribute("aria-expanded", "true");
+}
+function closeDrawer() {
+  document.body.classList.remove("drawer-open");
+  $("drawer").setAttribute("aria-hidden", "true");
+  $("menuBtn").setAttribute("aria-expanded", "false");
+}
+
+/* Voice drills: audio ships as base64 text (push route is UTF-8 only);
+   fetch + decode once per drill into a blob URL the player can seek in. */
+function loadDrillAudio(drill) {
+  if (!drillAudioCache.has(drill.audio)) {
+    drillAudioCache.set(drill.audio, (async () => {
+      const res = await fetch(drill.audio);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const b64 = (await res.text()).replace(/\s+/g, "");
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 0x8000) {
+        const chunk = bin.slice(i, i + 0x8000);
+        for (let j = 0; j < chunk.length; j++) bytes[i + j] = chunk.charCodeAt(j);
+      }
+      return URL.createObjectURL(new Blob([bytes], { type: drill.mime || "audio/mpeg" }));
+    })());
+  }
+  return drillAudioCache.get(drill.audio);
+}
+
+function drillCard(drill, idx) {
+  const topics = (drill.topics || []).map(t => `<li>${esc(t)}</li>`).join("");
+  return `<article class="drill-card">
+    <h3>🎧 ${esc(drill.title)}</h3>
+    <div class="drill-meta">
+      <span class="chip blue">${esc(drill.date)}</span>
+      <span class="chip">${esc(drill.duration)}</span>
+      <span class="chip">${(drill.topics || []).length} questions</span>
+    </div>
+    <p class="explain">${esc(drill.description)}</p>
+    <audio controls preload="none" data-drill="${idx}" aria-label="${esc(drill.title)}"></audio>
+    <div class="drill-status" data-status="${idx}">Loading audio…</div>
+    <strong>Questions covered</strong>
+    <ol class="drill-topics">${topics}</ol>
+  </article>`;
+}
+
+function drillsHTML(list) {
+  if (!list.length) return `<div class="empty">No voice drills match yet.</div>`;
+  return `<section class="cat"><h2>🎧 Voice Drills</h2>` +
+    `<p class="cat-desc">Short audio drills built from the categories on this page. Hear the question, answer in your head or out loud, then listen to the strong answer.</p>` +
+    list.map(d => drillCard(d, DRILLS.indexOf(d))).join("") + `</section>`;
+}
+
+function wireDrillPlayers() {
+  document.querySelectorAll("audio[data-drill]").forEach(el => {
+    const drill = DRILLS[+el.dataset.drill];
+    const status = document.querySelector(`[data-status="${el.dataset.drill}"]`);
+    loadDrillAudio(drill).then(url => {
+      el.src = url;
+      if (status) status.textContent = "Ready — press play.";
+    }).catch(() => {
+      drillAudioCache.delete(drill.audio);
+      if (status) status.innerHTML = `Audio failed to load. <button type="button">Retry</button>`;
+      const btn = status && status.querySelector("button");
+      if (btn) btn.onclick = () => { renderedKey = ""; render(); };
+    });
+  });
 }
 
 function subCard(s) {
@@ -1599,6 +1772,9 @@ function subCard(s) {
 function render() {
   renderStats(); renderNav();
   const term = $("search").value.trim().toLowerCase();
+  const key = view + "|" + activeCat + "|" + term;
+  if (key === renderedKey) return; // keep audio playback / scroll untouched
+  renderedKey = key;
   const box = $("content");
   if (term) {
     // Search across every category: match subcategory title/explanation or any question/answer.
@@ -1612,7 +1788,16 @@ function render() {
         html += `<section class="cat"><h2>${esc(c.category)}</h2>${matched.map(subCard).join("")}</section>`;
       }
     }
-    box.innerHTML = hits ? html : `<div class="empty">No concepts or questions match “${esc(term)}” yet.<br>Try a shorter word, or clear the search to browse by category.</div>`;
+    const matchedDrills = DRILLS.filter(d =>
+      (d.title + " " + d.description + " " + (d.topics || []).join(" ")).toLowerCase().includes(term));
+    if (matchedDrills.length) { hits += matchedDrills.length; html += drillsHTML(matchedDrills); }
+    box.innerHTML = hits ? html : `<div class="empty">No concepts, questions or voice drills match “${esc(term)}” yet.<br>Try a shorter word, or clear the search to browse by category.</div>`;
+    wireDrillPlayers();
+    return;
+  }
+  if (view === "drills") {
+    box.innerHTML = drillsHTML(DRILLS);
+    wireDrillPlayers();
     return;
   }
   const c = DATA[activeCat];
@@ -1625,6 +1810,11 @@ function render() {
 }
 
 $("search").addEventListener("input", render);
+$("menuBtn").addEventListener("click", openDrawer);
+$("drawerClose").addEventListener("click", closeDrawer);
+$("drawerBackdrop").addEventListener("click", closeDrawer);
+$("drillsBtn").addEventListener("click", () => selectView(view === "drills" ? "concepts" : "drills", activeCat));
+addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
 render();
 </script>
 </body>

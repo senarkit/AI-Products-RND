@@ -40,3 +40,26 @@ with model answers — 237 Q&A in total.
 Static page, no build step, no external dependencies. Built on the
 `ai-interview` branch; the `ai-interview/` folder is copied to the
 `prod-hosting` branch to go live.
+
+## Voice drills
+
+The **🎧 Voice Drills** tab (sidebar on desktop, slide-in menu on mobile)
+plays short audio drills built from these categories. Drills are data-driven
+from the `DRILLS` array in [index.html](index.html) — one entry per drill
+(title, date, duration, description, question topics, audio file).
+
+Audio hosting: the GitHub push route accepts UTF-8 text only, so each drill
+ships as a base64 text file under `drills/` and the page decodes it in the
+browser into a playable blob — stable and self-hosted, no expiring links.
+To add a drill:
+
+```bash
+ffmpeg -i in.mp3 -ac 1 -ar 24000 -b:a 64k drill-N.mp3   # speech-sized
+base64 -w 76 drill-N.mp3 > drills/drill-N-<slug>.mp3.b64.txt
+```
+
+Then add a `DRILLS` entry pointing at that file, copy both to the
+`prod-hosting` folder, and push both branches.
+
+Current drills: **Drill 1 — Evals, Production and Governance** (2 Jan 2027,
+5:45, 5 questions).
