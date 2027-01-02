@@ -24,6 +24,11 @@ with reveal-able model answers. Includes track tabs, category navigation
   Learning, Experimentation & A/B Testing, Data Visualisation &
   Storytelling, Product & Business Cases. The page shows a coming-soon
   panel with that plan; there is no placeholder Q&A.
+- **FDE** (Forward Deployed Engineer) — coming soon (`#fde` deep link),
+  the next upcoming track. Planned categories: Customer Discovery,
+  Scoping & POCs, Pilot & Deployment, Handoff & Monitoring, Field
+  Feedback Loops, Solution Architecture, Stakeholder Communication,
+  FDE Interview Scenarios. Same coming-soon treatment, no placeholder Q&A.
 
 ## How content is filled in
 
@@ -50,7 +55,7 @@ const DATA = [
 ];
 ```
 
-To fill in the Data Scientist track later, give its `TRACKS` entry a
+To fill in a coming-soon track (Data Scientist, FDE) later, give its `TRACKS` entry a
 `categories` array in exactly that shape (and a `drills` array if wanted),
 then remove `comingSoon` and `planned`. Navigation, counts, search scope
 and the drawer all follow the active track automatically — no other code

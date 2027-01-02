@@ -77,7 +77,10 @@ footer a{color:#16a34a}
   h1{font-size:29px}
   .sub{font-size:15px;margin-bottom:16px}
   .track-tabs{max-width:none}
-  .track-tabs button{padding:10px 8px;font-size:14px}
+  .track-tabs button{padding:10px 5px;font-size:12.5px}
+  .track-tabs .soon-badge{margin-left:4px;padding:1px 6px;font-size:9px}
+  .drawer .track-tabs button{font-size:12px;padding:9px 4px}
+  .drawer .track-tabs .soon-badge{display:none}
   .layout{grid-template-columns:1fr}
   nav#nav{display:none}
   .sub-card,.drill-card,.coming-soon{padding:18px}
@@ -1685,6 +1688,24 @@ const TRACKS = [
       { title: "Experimentation & A/B Testing", blurb: "Designing experiments, power and sample size, guardrail metrics, and reading results without fooling yourself." },
       { title: "Data Visualisation & Storytelling", blurb: "Choosing the right chart, dashboards people actually use, and turning analysis into a decision." },
       { title: "Product & Business Cases", blurb: "Metric definition, funnel diagnosis, estimation questions, and structuring an ambiguous problem." }
+    ]
+  },
+  {
+    id: "fde",
+    name: "FDE",
+    tagline: "The Forward Deployed Engineer track is next in line. The planned categories below follow the real arc of the role — from customer discovery to handoff — and each will get the same treatment: a paragraph per concept, then questions with answers to reveal.",
+    comingSoon: true,
+    categories: [],
+    drills: [],
+    planned: [
+      { title: "Customer Discovery", blurb: "Getting into the customer's world: shadowing workflows, finding the real pain, and separating symptoms from root causes." },
+      { title: "Scoping & POCs", blurb: "Cutting a problem down to a proof of concept that can win trust in weeks, with success criteria agreed up front." },
+      { title: "Pilot & Deployment", blurb: "Taking a POC into a real environment: data access, security reviews, integration, and surviving first contact with production." },
+      { title: "Handoff & Monitoring", blurb: "Handing over to the customer or product team with dashboards, alerts, runbooks, and clear ownership." },
+      { title: "Field Feedback Loops", blurb: "Turning field learnings into product improvements, and knowing which customer asks to build, defer, or decline." },
+      { title: "Solution Architecture", blurb: "Designing pragmatic systems inside customer constraints: their stack, their data, their compliance, your timeline." },
+      { title: "Stakeholder Communication", blurb: "Managing execs, end users, and skeptics at once: demos that land, bad news delivered early, expectations kept honest." },
+      { title: "FDE Interview Scenarios", blurb: "Case-style prompts: ambiguous customer problems, scoping under pressure, and defending trade-offs out loud." }
     ]
   }
 ];
