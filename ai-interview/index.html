@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Interview Questions — Concept Prep</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#0f172a;min-height:100vh;background:radial-gradient(900px 480px at 15% -10%,#bbf7d0aa,transparent 60%),radial-gradient(800px 420px at 90% 0%,#bfdbfe99,transparent 55%),linear-gradient(180deg,#f8fafc,#eef2f7)}
+main{max-width:1080px;margin:auto;padding:44px 22px 60px}
+h1{font-size:40px;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:#64748b;font-size:16px;line-height:1.6;margin:0 0 20px;max-width:720px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.chip{background:#dcfce7;color:#166534;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.chip.blue{background:#dbeafe;color:#1e40af}
+.search{width:100%;font:inherit;font-size:16px;padding:14px 18px;border:1px solid #cbd5e1;border-radius:16px;background:rgba(255,255,255,.9);outline:none;margin-bottom:22px}
+.search:focus{border-color:#22c55e;box-shadow:0 0 0 3px #bbf7d0}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+nav{position:sticky;top:20px;display:flex;flex-direction:column;gap:8px}
+nav button{font:inherit;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid #e2e8f0;background:rgba(255,255,255,.85);cursor:pointer;font-weight:600;color:#334155;transition:transform .15s,box-shadow .15s,border-color .15s}
+nav button:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,23,42,.10)}
+nav button.active{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;border-color:transparent}
+nav button small{display:block;font-weight:500;opacity:.75;font-size:12px;margin-top:2px}
+section.cat>h2{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.cat-desc{color:#64748b;line-height:1.6;margin:0 0 18px}
+.sub-card{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:1px solid #e2e8f0;border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 6px 24px rgba(15,23,42,.06)}
+.sub-card h3{margin:0 0 8px;font-size:19px}
+.sample-tag{display:inline-block;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;margin-bottom:10px}
+.explain{color:#334155;line-height:1.7;margin:0 0 16px}
+.qa{border-top:1px solid #e2e8f0;padding:14px 0 4px}
+.qa p.q{font-weight:700;margin:0 0 8px;line-height:1.55}
+details{margin:0 0 10px}
+summary{cursor:pointer;color:#16a34a;font-weight:700;font-size:14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "}
+details[open] summary::before{content:"▾ "}
+.answer{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:14px 16px;line-height:1.7;color:#1e293b;margin-top:10px;white-space:pre-wrap}
+.empty{background:rgba(255,255,255,.88);border:1px dashed #cbd5e1;border-radius:20px;padding:28px;text-align:center;color:#64748b;line-height:1.7}
+.hidden{display:none}
+footer{color:#94a3b8;margin-top:40px;font-size:13px;line-height:1.6}
+footer a{color:#16a34a}
+@media(max-width:760px){
+  main{padding:30px 16px 48px}h1{font-size:31px}
+  .layout{grid-template-columns:1fr}
+  nav{position:static;flex-direction:row;flex-wrap:wrap}
+  nav button{flex:1 1 auto;text-align:center;padding:10px 12px}
+  nav button small{display:none}
+  .sub-card{padding:18px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>🧠 AI Interview Questions</h1>
+<p class="sub">Concept preparation, organised by category. Each subcategory gets a one-paragraph explanation first, then interview questions with answers you reveal when you're ready — read the concept, try the question out loud, then check yourself.</p>
+<div class="stats" id="stats"></div>
+<input class="search" id="search" type="search" placeholder="🔎 Search concepts and questions…" aria-label="Search concepts and questions">
+<div class="layout">
+  <nav id="nav" aria-label="Categories"></nav>
+  <div id="content"></div>
+</div>
+<footer>senarkit · AI-Products-RND · <a href="../">← All projects</a></footer>
+</main>
+
+<script>
+/* =====================================================================
+   DATA — fill categories in HERE. This is the only place to edit.
+   Shape:
+   [
+     {
+       category: "Category name",
+       description: "Optional one-line description of the category.",
+       subcategories: [
+         {
+           title: "Subcategory name",
+           explanation: "One paragraph explaining the concept.",
+           questions: [
+             { q: "Interview question?", a: "Model answer." },
+             ...
+           ]
+         },
+         ...
+       ]
+     },
+     ...
+   ]
+   ===================================================================== */
+const DATA = [
+  {
+    category: "Sample Category",
+    description: "Sample — will be replaced by your categories.",
+    subcategories: [
+      {
+        title: "Sample Subcategory — How this page works",
+        explanation: "This is a sample entry showing the format. When the real categories and subcategories arrive, each subcategory will get a one-paragraph explanation of the concept in plain language — what it is, why it matters, and how it is used in practice — followed by a few interview questions. Try answering each question out loud before revealing the model answer; that recall step is where the learning actually happens.",
+        questions: [
+          {
+            q: "Sample question: how should I use this page to prepare?",
+            a: "Sample answer: read the paragraph, close it mentally, answer each question in your own words as if an interviewer asked it, then reveal the answer and compare. Note any point you missed and revisit that subcategory the next day."
+          },
+          {
+            q: "Sample question: what will replace this sample?",
+            a: "Sample answer: the categories and subcategories from the screenshot, each filled in with its own explanation paragraph and questions with answers, in exactly this format."
+          }
+        ]
+      }
+    ]
+  }
+];
+/* ============================ END DATA ============================ */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let activeCat = 0;
+
+function totals() {
+  let subs = 0, qs = 0;
+  for (const c of DATA) for (const s of c.subcategories || []) { subs++; qs += (s.questions || []).length; }
+  return { cats: DATA.length, subs, qs };
+}
+
+function renderStats() {
+  const t = totals();
+  $("stats").innerHTML =
+    `<span class="chip">${t.cats} categor${t.cats === 1 ? "y" : "ies"}</span>` +
+    `<span class="chip blue">${t.subs} subcategories</span>` +
+    `<span class="chip">${t.qs} questions</span>`;
+}
+
+function renderNav() {
+  $("nav").innerHTML = DATA.map((c, i) => {
+    const n = (c.subcategories || []).length;
+    const q = (c.subcategories || []).reduce((a, s) => a + (s.questions || []).length, 0);
+    return `<button data-i="${i}" class="${i === activeCat ? "active" : ""}">${esc(c.category)}<small>${n} subcategories · ${q} questions</small></button>`;
+  }).join("");
+  $("nav").querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = +b.dataset.i; $("search").value = ""; render(); });
+}
+
+function subCard(s) {
+  const sample = /sample/i.test(s.title) ? `<span class="sample-tag">Sample — will be replaced by your categories</span>` : "";
+  const qas = (s.questions || []).map(item => `
+    <div class="qa">
+      <p class="q">${esc(item.q)}</p>
+      <details><summary>View answer</summary><div class="answer">${esc(item.a)}</div></details>
+    </div>`).join("");
+  return `<article class="sub-card">${sample}<h3>${esc(s.title)}</h3><p class="explain">${esc(s.explanation)}</p>${qas}</article>`;
+}
+
+function render() {
+  renderStats(); renderNav();
+  const term = $("search").value.trim().toLowerCase();
+  const box = $("content");
+  if (term) {
+    // Search across every category: match subcategory title/explanation or any question/answer.
+    let html = "", hits = 0;
+    for (const c of DATA) {
+      const matched = (c.subcategories || []).filter(s =>
+        (s.title + " " + s.explanation).toLowerCase().includes(term) ||
+        (s.questions || []).some(item => (item.q + " " + item.a).toLowerCase().includes(term)));
+      if (matched.length) {
+        hits += matched.length;
+        html += `<section class="cat"><h2>${esc(c.category)}</h2>${matched.map(subCard).join("")}</section>`;
+      }
+    }
+    box.innerHTML = hits ? html : `<div class="empty">No concepts or questions match “${esc(term)}” yet.<br>Try a shorter word, or clear the search to browse by category.</div>`;
+    return;
+  }
+  const c = DATA[activeCat];
+  if (!c) { box.innerHTML = `<div class="empty">Categories will appear here once they are filled in.</div>`; return; }
+  const subs = c.subcategories || [];
+  box.innerHTML = `<section class="cat"><h2>${esc(c.category)}</h2>` +
+    (c.description ? `<p class="cat-desc">${esc(c.description)}</p>` : "") +
+    (subs.length ? subs.map(subCard).join("") : `<div class="empty">Subcategories for this category are coming soon.</div>`) +
+    `</section>`;
+}
+
+$("search").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
