@@ -16,10 +16,11 @@ main{max-width:1080px;margin:auto;padding:44px 22px 60px}
 h1{font-size:40px;letter-spacing:-.02em;margin:0 0 8px;line-height:1.08}
 .sub{color:#64748b;font-size:16px;line-height:1.6;margin:0 0 20px;max-width:720px}
 .track-tabs{display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.75);border:1px solid #e2e8f0;border-radius:16px;padding:6px;margin:0 0 18px;max-width:560px;box-shadow:0 6px 24px rgba(15,23,42,.05)}
-.track-tabs button{font:inherit;flex:1;min-width:0;cursor:pointer;border:none;background:transparent;border-radius:11px;padding:11px 14px;font-weight:700;color:#475569;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+.track-tabs button{font:inherit;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:none;background:transparent;border-radius:11px;padding:11px 14px;font-weight:700;color:#475569;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
 .track-tabs button:hover{color:#0f172a}
 .track-tabs button:active{transform:scale(.98)}
-.track-tabs button.active{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.25)}
+.track-tabs button.active{background:#12284b;color:#fff;box-shadow:0 8px 18px rgba(18,40,75,.30)}
+.track-tabs .lbl-short{display:none}
 .track-tabs .soon-badge{display:inline-block;margin-left:7px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px}
 .track-tabs button.active .soon-badge{background:rgba(255,255,255,.25);color:#fff}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
@@ -77,10 +78,11 @@ footer a{color:#16a34a}
   h1{font-size:29px}
   .sub{font-size:15px;margin-bottom:16px}
   .track-tabs{max-width:none}
-  .track-tabs button{padding:10px 5px;font-size:12.5px}
-  .track-tabs .soon-badge{margin-left:4px;padding:1px 6px;font-size:9px}
-  .drawer .track-tabs button{font-size:12px;padding:9px 4px}
-  .drawer .track-tabs .soon-badge{display:none}
+  .track-tabs button{padding:10px 4px;font-size:13px}
+  .track-tabs .lbl-full{display:none}
+  .track-tabs .lbl-short{display:inline}
+  .track-tabs .soon-badge{display:none}
+  .drawer .track-tabs button{padding:9px 4px}
   .layout{grid-template-columns:1fr}
   nav#nav{display:none}
   .sub-card,.drill-card,.coming-soon{padding:18px}
@@ -150,7 +152,7 @@ footer a{color:#16a34a}
 <script>
 /* =====================================================================
    CONTENT — tracks live HERE. A track is:
-   { id, name, tagline, categories: [...], drills: [...],
+   { id, name, shortName, tagline, categories: [...], drills: [...],
       planned: [...] (optional, for a coming-soon track) }
    Each category: { category, description, subcategories: [
      { title, explanation, questions: [{ q, a }, ...] }, ... ] }
@@ -1669,6 +1671,7 @@ const TRACKS = [
   {
     id: "ai-engineering",
     name: "AI Engineering",
+    shortName: "AI Eng",
     tagline: "Concept preparation, organised by category. Each subcategory gets a one-paragraph explanation first, then interview questions with answers you reveal when you're ready — read the concept, try the question out loud, then check yourself. Prefer listening? Open 🎧 Voice Drills in the menu.",
     categories: DATA,
     drills: DRILLS
@@ -1676,6 +1679,7 @@ const TRACKS = [
   {
     id: "data-scientist",
     name: "Data Scientist",
+    shortName: "Data Sci",
     tagline: "The Data Scientist track is being prepared. The planned categories are below — statistics to storytelling — and each will get the same treatment: a paragraph per concept, then questions with answers to reveal.",
     comingSoon: true,
     categories: [],
@@ -1693,6 +1697,7 @@ const TRACKS = [
   {
     id: "fde",
     name: "FDE",
+    shortName: "FDE",
     tagline: "The Forward Deployed Engineer track is next in line. The planned categories below follow the real arc of the role — from customer discovery to handoff — and each will get the same treatment: a paragraph per concept, then questions with answers to reveal.",
     comingSoon: true,
     categories: [],
@@ -1748,7 +1753,7 @@ function renderHero() {
 
 function renderTrackTabs() {
   const html = TRACKS.map(t =>
-    `<button role="tab" aria-selected="${t.id === activeTrackId}" data-track="${t.id}" class="${t.id === activeTrackId ? "active" : ""}">${esc(t.name)}${t.comingSoon ? '<span class="soon-badge">Soon</span>' : ""}</button>`
+    `<button role="tab" aria-selected="${t.id === activeTrackId}" aria-label="${esc(t.name)}${t.comingSoon ? " (coming soon)" : ""}" title="${esc(t.name)}${t.comingSoon ? " — coming soon" : ""}" data-track="${t.id}" class="${t.id === activeTrackId ? "active" : ""}"><span class="lbl-full">${esc(t.name)}</span><span class="lbl-short">${esc(t.shortName || t.name)}</span>${t.comingSoon ? '<span class="soon-badge">Soon</span>' : ""}</button>`
   ).join("");
   $("trackTabs").innerHTML = html;
   $("drawerTracks").innerHTML = html;

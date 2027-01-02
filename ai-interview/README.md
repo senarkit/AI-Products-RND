@@ -33,7 +33,7 @@ with reveal-able model answers. Includes track tabs, category navigation
 ## How content is filled in
 
 All content lives in the `<script>` in [index.html](index.html). A track is
-`{ id, name, tagline, categories, drills, planned? }` in the `TRACKS`
+`{ id, name, shortName, tagline, categories, drills, planned? }` (`shortName` is the compact track-tab label shown on mobile) in the `TRACKS`
 array; `DATA` holds the AI Engineering categories and `DRILLS` its voice
 drills:
 
