@@ -3,16 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Interview Questions — Concept Prep</title>
+<title>Interview Questions — AI Engineering</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2316a34a%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%232563eb%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2716%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cpath%20d%3D%27M25%2038%20L25%2050%20L39%2038%20Z%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2715%27%20y%3D%2712%27%20width%3D%2734%27%20height%3D%2727%27%20rx%3D%279%27%20fill%3D%27%23fff%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2734%27%20text-anchor%3D%27middle%27%20font-family%3D%27system-ui%2Csans-serif%27%20font-size%3D%2723%27%20font-weight%3D%27800%27%20fill%3D%27%231d4ed8%27%3E%3F%3C%2Ftext%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#0f172a;min-height:100vh;background:radial-gradient(900px 480px at 15% -10%,#bbf7d0aa,transparent 60%),radial-gradient(800px 420px at 90% 0%,#bfdbfe99,transparent 55%),linear-gradient(180deg,#f8fafc,#eef2f7)}
 main{max-width:1080px;margin:auto;padding:44px 22px 60px}
-h1{font-size:40px;letter-spacing:-.02em;margin:0 0 8px}
+.brand-icon{display:block;flex:none}
+.hero{display:flex;gap:18px;align-items:flex-start}
+.hero .brand-icon{width:58px;height:58px;margin-top:4px;filter:drop-shadow(0 10px 20px rgba(37,99,235,.28))}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#16a34a;margin:2px 0 4px}
+h1{font-size:40px;letter-spacing:-.02em;margin:0 0 8px;line-height:1.08}
 .sub{color:#64748b;font-size:16px;line-height:1.6;margin:0 0 20px;max-width:720px}
+.track-tabs{display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.75);border:1px solid #e2e8f0;border-radius:16px;padding:6px;margin:0 0 18px;max-width:560px;box-shadow:0 6px 24px rgba(15,23,42,.05)}
+.track-tabs button{font:inherit;flex:1;min-width:0;cursor:pointer;border:none;background:transparent;border-radius:11px;padding:11px 14px;font-weight:700;color:#475569;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+.track-tabs button:hover{color:#0f172a}
+.track-tabs button:active{transform:scale(.98)}
+.track-tabs button.active{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.25)}
+.track-tabs .soon-badge{display:inline-block;margin-left:7px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px}
+.track-tabs button.active .soon-badge{background:rgba(255,255,255,.25);color:#fff}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
 .chip{background:#dcfce7;color:#166534;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700}
 .chip.blue{background:#dbeafe;color:#1e40af}
+.chip.amber{background:#fef3c7;color:#92400e}
 .search{width:100%;font:inherit;font-size:16px;padding:14px 18px;border:1px solid #cbd5e1;border-radius:16px;background:rgba(255,255,255,.9);outline:none;margin-bottom:22px}
 .search:focus{border-color:#22c55e;box-shadow:0 0 0 3px #bbf7d0}
 .layout{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
@@ -47,15 +60,32 @@ footer a{color:#16a34a}
 .drill-status{font-size:13px;color:#64748b;min-height:18px;margin:2px 0 8px}
 .drill-status button{font:inherit;font-size:13px;font-weight:700;color:#16a34a;background:none;border:none;cursor:pointer;padding:0}
 .drill-topics{margin:8px 0 0;padding-left:22px;color:#334155;line-height:1.7}
+.coming-soon{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:1px solid #e2e8f0;border-radius:20px;padding:26px;box-shadow:0 6px 24px rgba(15,23,42,.06)}
+.coming-soon h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.coming-soon .cat-desc{margin-bottom:18px}
+.planned-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.planned-card{border:1px dashed #cbd5e1;border-radius:16px;padding:16px;background:rgba(248,250,252,.8)}
+.planned-card.highlight{border:1px solid #22c55e;background:#f0fdf4;box-shadow:0 8px 20px rgba(22,163,74,.12)}
+.planned-card h3{margin:0 0 6px;font-size:16px}
+.planned-card p{margin:0;color:#64748b;font-size:14px;line-height:1.55}
+.planned-tag{display:inline-block;background:#fef3c7;color:#92400e;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:9px}
 .topbar,.drawer,.drawer-backdrop{display:none}
 @media(max-width:760px){
-  main{padding:22px 16px 48px}h1{font-size:31px}
+  main{padding:20px 16px 48px}
+  .hero{gap:13px}
+  .hero .brand-icon{width:42px;height:42px;margin-top:2px}
+  h1{font-size:29px}
+  .sub{font-size:15px;margin-bottom:16px}
+  .track-tabs{max-width:none}
+  .track-tabs button{padding:10px 8px;font-size:14px}
   .layout{grid-template-columns:1fr}
   nav#nav{display:none}
-  .sub-card,.drill-card{padding:18px}
+  .sub-card,.drill-card,.coming-soon{padding:18px}
+  .planned-grid{grid-template-columns:1fr}
   .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;
     padding:10px 14px;background:rgba(248,250,252,.88);backdrop-filter:blur(10px);
     border-bottom:1px solid #e2e8f0}
+  .topbar .brand-icon{width:30px;height:30px}
   .topbar .tb-title{font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topbar button{font:inherit;font-weight:700;cursor:pointer;border:1px solid #e2e8f0;
@@ -74,6 +104,7 @@ footer a{color:#16a34a}
   .drawer-head strong{font-size:17px;letter-spacing:-.01em}
   .drawer-head button{font:inherit;font-size:20px;line-height:1;cursor:pointer;border:1px solid #e2e8f0;
     background:#fff;border-radius:10px;width:38px;height:38px;color:#334155}
+  .drawer .track-tabs{margin:0 0 10px}
   .drawer button.nav-item{font:inherit;text-align:left;padding:13px 16px;border-radius:14px;
     border:1px solid #e2e8f0;background:rgba(255,255,255,.92);cursor:pointer;font-weight:600;color:#334155}
   .drawer button.nav-item.active{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;border-color:transparent}
@@ -84,17 +115,26 @@ footer a{color:#16a34a}
 <body>
 <header class="topbar">
   <button id="menuBtn" aria-label="Open categories menu" aria-expanded="false" aria-controls="drawer">☰</button>
-  <span class="tb-title">🧠 AI Interview Questions</span>
+  <svg class="brand-icon" viewBox="0 0 64 64" role="img" aria-label="Interview Questions icon"><defs><linearGradient id="iqGradTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16a34a"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#iqGradTop)"/><path d="M25 38 L25 50 L39 38 Z" fill="#fff"/><rect x="15" y="12" width="34" height="27" rx="9" fill="#fff"/><text x="32" y="34" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="23" font-weight="800" fill="#1d4ed8">?</text></svg>
+  <span class="tb-title">Interview Questions</span>
   <button id="drillsBtn">🎧 Drills</button>
 </header>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer" id="drawer" aria-label="Categories menu" aria-hidden="true">
   <div class="drawer-head"><strong>Categories</strong><button id="drawerClose" aria-label="Close menu">×</button></div>
+  <div class="track-tabs" id="drawerTracks" role="tablist" aria-label="Interview tracks"></div>
   <div id="drawerNav" style="display:flex;flex-direction:column;gap:8px"></div>
 </aside>
 <main>
-<h1>🧠 AI Interview Questions</h1>
-<p class="sub">Concept preparation, organised by category. Each subcategory gets a one-paragraph explanation first, then interview questions with answers you reveal when you're ready — read the concept, try the question out loud, then check yourself. Prefer listening? Open <strong>🎧 Voice Drills</strong> in the menu.</p>
+<div class="hero">
+  <svg class="brand-icon" viewBox="0 0 64 64" role="img" aria-label="Interview Questions icon"><defs><linearGradient id="iqGradHero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16a34a"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#iqGradHero)"/><path d="M25 38 L25 50 L39 38 Z" fill="#fff"/><rect x="15" y="12" width="34" height="27" rx="9" fill="#fff"/><text x="32" y="34" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="23" font-weight="800" fill="#1d4ed8">?</text></svg>
+  <div>
+    <p class="eyebrow">Interview Questions</p>
+    <h1 id="heroTitle">AI Engineering</h1>
+  </div>
+</div>
+<p class="sub" id="heroSub"></p>
+<div class="track-tabs" id="trackTabs" role="tablist" aria-label="Interview tracks"></div>
 <div class="stats" id="stats"></div>
 <input class="search" id="search" type="search" placeholder="🔎 Search concepts, questions and voice drills…" aria-label="Search concepts, questions and voice drills">
 <div class="layout">
@@ -106,27 +146,17 @@ footer a{color:#16a34a}
 
 <script>
 /* =====================================================================
-   DATA — fill categories in HERE. This is the only place to edit.
-   Shape:
-   [
-     {
-       category: "Category name",
-       description: "Optional one-line description of the category.",
-       subcategories: [
-         {
-           title: "Subcategory name",
-           explanation: "One paragraph explaining the concept.",
-           questions: [
-             { q: "Interview question?", a: "Model answer." },
-             ...
-           ]
-         },
-         ...
-       ]
-     },
-     ...
-   ]
+   CONTENT — tracks live HERE. A track is:
+   { id, name, tagline, categories: [...], drills: [...],
+      planned: [...] (optional, for a coming-soon track) }
+   Each category: { category, description, subcategories: [
+     { title, explanation, questions: [{ q, a }, ...] }, ... ] }
+   DATA below is the AI Engineering track's categories and DRILLS its
+   voice drills. To fill in the Data Scientist track later, give its
+   TRACKS entry a categories array in the same shape (and drills if
+   wanted) and drop comingSoon/planned — no other code changes needed.
    ===================================================================== */
+
 const DATA = [
   {
     "category": "LLM Core",
@@ -1631,37 +1661,112 @@ const DRILLS = [
 ];
 /* ============================ END DRILLS ============================ */
 
+/* ============================ TRACKS ============================ */
+const TRACKS = [
+  {
+    id: "ai-engineering",
+    name: "AI Engineering",
+    tagline: "Concept preparation, organised by category. Each subcategory gets a one-paragraph explanation first, then interview questions with answers you reveal when you're ready — read the concept, try the question out loud, then check yourself. Prefer listening? Open 🎧 Voice Drills in the menu.",
+    categories: DATA,
+    drills: DRILLS
+  },
+  {
+    id: "data-scientist",
+    name: "Data Scientist",
+    tagline: "The Data Scientist track is being prepared. The planned categories are below — statistics to storytelling — and each will get the same treatment: a paragraph per concept, then questions with answers to reveal.",
+    comingSoon: true,
+    categories: [],
+    drills: [],
+    planned: [
+      { title: "Statistics & Probability", blurb: "Distributions, hypothesis testing, p-values, confidence intervals, Bayes, and the traps interviewers love." },
+      { title: "SQL", blurb: "Joins, window functions, CTEs, aggregation puzzles, and writing queries that stay readable under pressure." },
+      { title: "Python & Pandas", blurb: "Data wrangling, groupby thinking, vectorisation, and clean notebook-to-production habits." },
+      { title: "Machine Learning", blurb: "Bias–variance, regularisation, tree ensembles, feature engineering, leakage, and honest evaluation." },
+      { title: "Experimentation & A/B Testing", blurb: "Designing experiments, power and sample size, guardrail metrics, and reading results without fooling yourself." },
+      { title: "Data Visualisation & Storytelling", blurb: "Choosing the right chart, dashboards people actually use, and turning analysis into a decision." },
+      { title: "Product & Business Cases", blurb: "Metric definition, funnel diagnosis, estimation questions, and structuring an ambiguous problem." }
+    ]
+  }
+];
+/* ========================== END TRACKS ========================== */
+
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function trackFromHash() {
+  if (location.hash === "#voice-drills") return { trackId: "ai-engineering", view: "drills" };
+  const t = TRACKS.find(t => "#" + t.id === location.hash);
+  if (t) return { trackId: t.id, view: "concepts" };
+  return { trackId: TRACKS[0].id, view: "concepts" };
+}
+const initial = trackFromHash();
+let activeTrackId = initial.trackId;
+let view = initial.view;
 let activeCat = 0;
-let view = location.hash === "#voice-drills" ? "drills" : "concepts";
 let renderedKey = "";
 const drillAudioCache = new Map();
 
-function totals() {
+const track = () => TRACKS.find(t => t.id === activeTrackId) || TRACKS[0];
+
+function totals(t) {
   let subs = 0, qs = 0;
-  for (const c of DATA) for (const s of c.subcategories || []) { subs++; qs += (s.questions || []).length; }
-  return { cats: DATA.length, subs, qs };
+  for (const c of t.categories || []) for (const s of c.subcategories || []) { subs++; qs += (s.questions || []).length; }
+  return { cats: (t.categories || []).length, subs, qs, drills: (t.drills || []).length };
+}
+
+function renderHero() {
+  const t = track();
+  $("heroTitle").textContent = t.name;
+  $("heroSub").textContent = t.tagline || "";
+  document.title = "Interview Questions — " + t.name;
+  $("drillsBtn").style.display = (t.drills || []).length ? "" : "none";
+  $("search").placeholder = t.comingSoon
+    ? "🔎 Search planned categories…"
+    : "🔎 Search concepts, questions and voice drills…";
+}
+
+function renderTrackTabs() {
+  const html = TRACKS.map(t =>
+    `<button role="tab" aria-selected="${t.id === activeTrackId}" data-track="${t.id}" class="${t.id === activeTrackId ? "active" : ""}">${esc(t.name)}${t.comingSoon ? '<span class="soon-badge">Soon</span>' : ""}</button>`
+  ).join("");
+  $("trackTabs").innerHTML = html;
+  $("drawerTracks").innerHTML = html;
+  document.querySelectorAll("button[data-track]").forEach(b => b.onclick = () => selectTrack(b.dataset.track));
 }
 
 function renderStats() {
-  const t = totals();
+  const t = track();
+  if (t.comingSoon) {
+    $("stats").innerHTML =
+      `<span class="chip amber">Coming soon</span>` +
+      `<span class="chip blue">${(t.planned || []).length} planned categories</span>`;
+    return;
+  }
+  const n = totals(t);
   $("stats").innerHTML =
-    `<span class="chip">${t.cats} categor${t.cats === 1 ? "y" : "ies"}</span>` +
-    `<span class="chip blue">${t.subs} subcategories</span>` +
-    `<span class="chip">${t.qs} questions</span>` +
-    `<span class="chip blue">🎧 ${DRILLS.length} voice drill${DRILLS.length === 1 ? "" : "s"}</span>`;
+    `<span class="chip">${n.cats} categor${n.cats === 1 ? "y" : "ies"}</span>` +
+    `<span class="chip blue">${n.subs} subcategories</span>` +
+    `<span class="chip">${n.qs} questions</span>` +
+    `<span class="chip blue">🎧 ${n.drills} voice drill${n.drills === 1 ? "" : "s"}</span>`;
 }
 
 function navHTML() {
-  const cats = DATA.map((c, i) => {
+  const t = track();
+  if (t.comingSoon) {
+    return (t.planned || []).map((p, i) =>
+      `<button data-cat="${i}" class="nav-item ${i === activeCat ? "active" : ""}">${esc(p.title)}<small>Planned · coming soon</small></button>`
+    ).join("");
+  }
+  const cats = t.categories.map((c, i) => {
     const n = (c.subcategories || []).length;
     const q = (c.subcategories || []).reduce((a, s) => a + (s.questions || []).length, 0);
     const active = view === "concepts" && i === activeCat;
     return `<button data-cat="${i}" class="nav-item ${active ? "active" : ""}">${esc(c.category)}<small>${n} subcategories · ${q} questions</small></button>`;
   }).join("");
-  const drills = `<div class="nav-sep"></div>` +
-    `<button data-drills="1" class="nav-item ${view === "drills" ? "active" : ""}">🎧 Voice Drills<small>${DRILLS.length} audio drill${DRILLS.length === 1 ? "" : "s"} · listen &amp; answer</small></button>`;
+  const drills = (t.drills || []).length
+    ? `<div class="nav-sep"></div>` +
+      `<button data-drills="1" class="nav-item ${view === "drills" ? "active" : ""}">🎧 Voice Drills<small>${t.drills.length} audio drill${t.drills.length === 1 ? "" : "s"} · listen &amp; answer</small></button>`
+    : "";
   return cats + drills;
 }
 
@@ -1677,12 +1782,30 @@ function renderNav() {
   bindNav($("drawerNav"));
 }
 
+function setHash() {
+  const hash = view === "drills" ? "#voice-drills" : "#" + activeTrackId;
+  history.replaceState(null, "", hash);
+}
+
+function selectTrack(trackId) {
+  if (!TRACKS.some(t => t.id === trackId)) return;
+  const wasDrawerOpen = document.body.classList.contains("drawer-open");
+  activeTrackId = trackId;
+  view = "concepts";
+  activeCat = 0;
+  $("search").value = "";
+  setHash();
+  closeDrawer();
+  render();
+  if (wasDrawerOpen) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function selectView(nextView, catIndex) {
   const wasDrawerOpen = document.body.classList.contains("drawer-open");
   view = nextView;
   if (typeof catIndex === "number") activeCat = catIndex;
   $("search").value = "";
-  history.replaceState(null, "", view === "drills" ? "#voice-drills" : location.pathname + location.search);
+  setHash();
   closeDrawer();
   render();
   if (wasDrawerOpen) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1737,15 +1860,18 @@ function drillCard(drill, idx) {
 }
 
 function drillsHTML(list) {
+  const all = track().drills || [];
   if (!list.length) return `<div class="empty">No voice drills match yet.</div>`;
   return `<section class="cat"><h2>🎧 Voice Drills</h2>` +
     `<p class="cat-desc">Short audio drills built from the categories on this page. Hear the question, answer in your head or out loud, then listen to the strong answer.</p>` +
-    list.map(d => drillCard(d, DRILLS.indexOf(d))).join("") + `</section>`;
+    list.map(d => drillCard(d, all.indexOf(d))).join("") + `</section>`;
 }
 
 function wireDrillPlayers() {
+  const all = track().drills || [];
   document.querySelectorAll("audio[data-drill]").forEach(el => {
-    const drill = DRILLS[+el.dataset.drill];
+    const drill = all[+el.dataset.drill];
+    if (!drill) return;
     const status = document.querySelector(`[data-status="${el.dataset.drill}"]`);
     loadDrillAudio(drill).then(url => {
       el.src = url;
@@ -1769,17 +1895,43 @@ function subCard(s) {
   return `<article class="sub-card">${sample}<h3>${esc(s.title)}</h3><p class="explain">${esc(s.explanation)}</p>${qas}</article>`;
 }
 
+function comingSoonHTML(term) {
+  const t = track();
+  let planned = t.planned || [];
+  if (term) planned = planned.filter(p => (p.title + " " + p.blurb).toLowerCase().includes(term));
+  if (!planned.length) {
+    return `<div class="empty">No planned categories match “${esc(term)}” yet.<br>Clear the search to see the full ${esc(t.name)} plan.</div>`;
+  }
+  const cards = planned.map(p => {
+    const idx = (t.planned || []).indexOf(p);
+    return `<article class="planned-card ${!term && idx === activeCat ? "highlight" : ""}">
+      <span class="planned-tag">Planned</span>
+      <h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p>
+    </article>`;
+  }).join("");
+  return `<section class="coming-soon">
+    <h2>${esc(t.name)} — coming soon</h2>
+    <p class="cat-desc">This track is on the roadmap. When it lands, every category below gets the same treatment as AI Engineering: one paragraph per concept, then interview questions with answers you reveal when you're ready. No filler questions in the meantime — just the plan.</p>
+    <div class="planned-grid">${cards}</div>
+  </section>`;
+}
+
 function render() {
-  renderStats(); renderNav();
+  renderHero(); renderTrackTabs(); renderStats(); renderNav();
+  const t = track();
   const term = $("search").value.trim().toLowerCase();
-  const key = view + "|" + activeCat + "|" + term;
+  const key = activeTrackId + "|" + view + "|" + activeCat + "|" + term;
   if (key === renderedKey) return; // keep audio playback / scroll untouched
   renderedKey = key;
   const box = $("content");
+  if (t.comingSoon) {
+    box.innerHTML = comingSoonHTML(term);
+    return;
+  }
   if (term) {
-    // Search across every category: match subcategory title/explanation or any question/answer.
+    // Search within the current track: subcategory title/explanation or any question/answer.
     let html = "", hits = 0;
-    for (const c of DATA) {
+    for (const c of t.categories) {
       const matched = (c.subcategories || []).filter(s =>
         (s.title + " " + s.explanation).toLowerCase().includes(term) ||
         (s.questions || []).some(item => (item.q + " " + item.a).toLowerCase().includes(term)));
@@ -1788,19 +1940,19 @@ function render() {
         html += `<section class="cat"><h2>${esc(c.category)}</h2>${matched.map(subCard).join("")}</section>`;
       }
     }
-    const matchedDrills = DRILLS.filter(d =>
+    const matchedDrills = (t.drills || []).filter(d =>
       (d.title + " " + d.description + " " + (d.topics || []).join(" ")).toLowerCase().includes(term));
     if (matchedDrills.length) { hits += matchedDrills.length; html += drillsHTML(matchedDrills); }
-    box.innerHTML = hits ? html : `<div class="empty">No concepts, questions or voice drills match “${esc(term)}” yet.<br>Try a shorter word, or clear the search to browse by category.</div>`;
+    box.innerHTML = hits ? html : `<div class="empty">No concepts, questions or voice drills match “${esc(term)}” in the ${esc(t.name)} track yet.<br>Try a shorter word, or clear the search to browse by category.</div>`;
     wireDrillPlayers();
     return;
   }
   if (view === "drills") {
-    box.innerHTML = drillsHTML(DRILLS);
+    box.innerHTML = drillsHTML(t.drills || []);
     wireDrillPlayers();
     return;
   }
-  const c = DATA[activeCat];
+  const c = t.categories[activeCat];
   if (!c) { box.innerHTML = `<div class="empty">Categories will appear here once they are filled in.</div>`; return; }
   const subs = c.subcategories || [];
   box.innerHTML = `<section class="cat"><h2>${esc(c.category)}</h2>` +
@@ -1815,6 +1967,14 @@ $("drawerClose").addEventListener("click", closeDrawer);
 $("drawerBackdrop").addEventListener("click", closeDrawer);
 $("drillsBtn").addEventListener("click", () => selectView(view === "drills" ? "concepts" : "drills", activeCat));
 addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+addEventListener("hashchange", () => {
+  const next = trackFromHash();
+  if (next.trackId !== activeTrackId || next.view !== view) {
+    activeTrackId = next.trackId; view = next.view; activeCat = 0;
+    $("search").value = "";
+    render();
+  }
+});
 render();
 </script>
 </body>
