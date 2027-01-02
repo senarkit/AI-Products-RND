@@ -1,16 +1,41 @@
-# AI Interview Questions — Concept Prep
+# Interview Questions — Concept Prep
 
-Interview concept preparation, organised by category. Each subcategory gets a
-one-paragraph explanation, then a few interview questions with reveal-able
-model answers. Includes category navigation and search across concepts and
-questions.
+Interview concept preparation, organised by **track**, then category. Each
+subcategory gets a one-paragraph explanation, then a few interview questions
+with reveal-able model answers. Includes track tabs, category navigation
+(sidebar on desktop, slide-in drawer on mobile), search, and voice drills.
 
 **Try it:** https://senarkit.github.io/AI-Products-RND/ai-interview/
 
+> Renamed from "AI Interview Questions" to "Interview Questions" on
+> 2027-01-02 when tracks were added. The URL (`ai-interview/`) and branch
+> name (`ai-interview`) intentionally stay unchanged so existing links keep
+> working.
+
+## Tracks
+
+- **AI Engineering** — live: 8 categories, 79 subcategories (LLM Core;
+  Prompting & Output; RAG & Vector DBs; AI Agents & Safety; Fine-Tuning &
+  Adaptation; Evals & Quality; Production AI; Model Governance), each with
+  a paragraph explanation and 3 questions with model answers — 237 Q&A —
+  plus 🎧 voice drills.
+- **Data Scientist** — coming soon (`#data-scientist` deep link). Planned
+  categories: Statistics & Probability, SQL, Python & Pandas, Machine
+  Learning, Experimentation & A/B Testing, Data Visualisation &
+  Storytelling, Product & Business Cases. The page shows a coming-soon
+  panel with that plan; there is no placeholder Q&A.
+- **FDE** (Forward Deployed Engineer) — coming soon (`#fde` deep link),
+  the next upcoming track. Planned categories: Customer Discovery,
+  Scoping & POCs, Pilot & Deployment, Handoff & Monitoring, Field
+  Feedback Loops, Solution Architecture, Stakeholder Communication,
+  FDE Interview Scenarios. Same coming-soon treatment, no placeholder Q&A.
+
 ## How content is filled in
 
-All content lives in one clearly-marked `DATA` array at the top of the
-`<script>` in [index.html](index.html) — that is the only place to edit:
+All content lives in the `<script>` in [index.html](index.html). A track is
+`{ id, name, tagline, categories, drills, planned? }` in the `TRACKS`
+array; `DATA` holds the AI Engineering categories and `DRILLS` its voice
+drills:
 
 ```js
 const DATA = [
@@ -30,12 +55,11 @@ const DATA = [
 ];
 ```
 
-The page renders navigation, counts, search and answer reveal automatically
-from this data. Current content: 8 categories, 79 subcategories
-(LLM Core; Prompting & Output; RAG & Vector DBs; AI Agents & Safety;
-Fine-Tuning & Adaptation; Evals & Quality; Production AI;
-Model Governance), each with a paragraph explanation and 3 questions
-with model answers — 237 Q&A in total.
+To fill in a coming-soon track (Data Scientist, FDE) later, give its `TRACKS` entry a
+`categories` array in exactly that shape (and a `drills` array if wanted),
+then remove `comingSoon` and `planned`. Navigation, counts, search scope
+and the drawer all follow the active track automatically — no other code
+changes needed.
 
 Static page, no build step, no external dependencies. Built on the
 `ai-interview` branch; the `ai-interview/` folder is copied to the
@@ -43,10 +67,11 @@ Static page, no build step, no external dependencies. Built on the
 
 ## Voice drills
 
-The **🎧 Voice Drills** tab (sidebar on desktop, slide-in menu on mobile)
-plays short audio drills built from these categories. Drills are data-driven
-from the `DRILLS` array in [index.html](index.html) — one entry per drill
-(title, date, duration, description, question topics, audio file).
+The **🎧 Voice Drills** tab (sidebar on desktop, slide-in menu on mobile,
+`#voice-drills` deep link) plays short audio drills built from the AI
+Engineering categories. Drills are data-driven from the `DRILLS` array in
+[index.html](index.html) — one entry per drill (title, date, duration,
+description, question topics, audio file).
 
 Audio hosting: the GitHub push route accepts UTF-8 text only, so each drill
 ships as a base64 text file under `drills/` and the page decodes it in the

@@ -19,11 +19,11 @@ flowchart LR
 
 *Educational tool, not investment advice.*
 
-## 🧠 AI Interview Questions — concept prep
+## Interview Questions — concept prep
 
 **Live: https://senarkit.github.io/AI-Products-RND/ai-interview/** · Source: [ai-interview/index.html](ai-interview/index.html) · Method: [ai-interview/README.md](ai-interview/README.md)
 
-Concept preparation across 8 categories (LLM Core; Prompting & Output; RAG & Vector DBs; AI Agents & Safety; Fine-Tuning & Adaptation; Evals & Quality; Production AI; Model Governance): 79 subcategories, each explained in a paragraph and followed by 3 interview questions with reveal-able answers (237 Q&A), plus search and a 🎧 Voice Drills tab of short audio drills (Drill 1: Evals, Production and Governance). Built on the `ai-interview` branch; content is data-driven from `DATA` and `DRILLS` arrays in the page.
+Concept preparation by track. **AI Engineering** is live across 8 categories (LLM Core; Prompting & Output; RAG & Vector DBs; AI Agents & Safety; Fine-Tuning & Adaptation; Evals & Quality; Production AI; Model Governance): 79 subcategories, each explained in a paragraph and followed by 3 interview questions with reveal-able answers (237 Q&A), plus search and a 🎧 Voice Drills tab of short audio drills (Drill 1: Evals, Production and Governance). **Data Scientist** and **FDE** (Forward Deployed Engineer) are coming-soon tracks with their planned categories listed. Built on the `ai-interview` branch (URL and branch name unchanged after the rename from "AI Interview Questions"); content is data-driven from the `TRACKS`/`DATA`/`DRILLS` arrays in the page.
 
 ## Enable GitHub Pages
 
